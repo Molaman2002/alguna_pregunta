@@ -16,7 +16,7 @@
    ============================================================ */
 
 const TITULO = "¿Alguna pregunta?";
-const PORTADA = { fondo: "instituto-fachada", musica: "tema", volumen: 90 };
+const PORTADA = { fondo: "instituto-fachada", musica: "principal", volumen: 90 };
 
 /* Nombre que sale en la caja, color y dibujos que hay en la carpeta personajes */
 const PERSONAJES = {
@@ -57,6 +57,7 @@ const FONDOS = {
 
 /* Carpeta musica. Todo en segundos. bucleHasta 0 es el final de la canción */
 const MUSICA = {
+  principal: { archivo: "Main theme.mp3", volumen: 55, empieza: 0, bucleDesde: 0, bucleHasta: 0, cruce: 2, entrada: 1.5, salida: 1.6 },
   tema: { archivo: "Aurelio theme.mp3", volumen: 75, empieza: 0, bucleDesde: 0, bucleHasta: 0, cruce: 3, entrada: 1.5, salida: 1.6 },
   casa: { archivo: "Aurelio`s Home.mp3", volumen: 75, empieza: 0, bucleDesde: 0, bucleHasta: 0, cruce: 2, entrada: 1.5, salida: 1.6 },
   quimica: { archivo: "Clase de química.mp3", volumen: 75, empieza: 0, bucleDesde: 0, bucleHasta: 0, cruce: 2, entrada: 1.5, salida: 1.6 },
@@ -103,7 +104,7 @@ const ESCENAS = [
 /* ---------- ESCENA 1. Casa de Aurelio, mañana ---------- */
 { titulo: "Casa de Aurelio, mañana", diapositivas: [
   { id: "1.01", habla: "narradores", texto: "Esta historia la contamos cinco. Virginia, Daniela, Molaye, Jorge y Kevin.",
-    fondo: "negro", musica: "tema", nota: "Pantalla en negro. Sigue la música de la portada." },
+    fondo: "negro", musica: "principal", nota: "Pantalla en negro. Sigue la música de la portada." },
   { id: "1.02", habla: "narradores", texto: "Fue nuestro primer curso en el IES Las Medianías, un instituto público del norte de Tenerife. Sus familias viven del campo, del pequeño comercio y del turismo.",
     fondo: "instituto-cartel" },
   { id: "1.03", habla: "narradores", texto: "El claustro era veterano. Nosotros traíamos más ganas que experiencia.",
@@ -345,7 +346,7 @@ const ESCENAS = [
   { id: "8.07", habla: "aurelio", piensa: true, texto: "Veintidós nombres y no les pongo cara.",
     personajes: ["clase-llena 50 ancho silueta", "aurelio-triste 24"] },
   { id: "8.08",
-    fondo: "casa-cocina-noche", personajes: ["aurelio-triste 34"], objetos: ["cafetera 70 48 24"], sonido: "cafetera", efecto: "temblor-objeto", nota: "La cafetera silba, como por la mañana. Esta vez no le contesta. La imagen se funde a negro." },
+    fondo: "casa-cocina", personajes: ["aurelio-triste 34"], objetos: ["cafetera 70 48 24"], sonido: "cafetera", efecto: "temblor-objeto", nota: "Ya es de día. La cafetera silba, como cada mañana. Esta vez no le contesta. La imagen se funde a negro." },
 ]},
 
 /* ---------- ESCENA 9. Aula de 4.º B, al día siguiente ---------- */
@@ -359,7 +360,7 @@ const ESCENAS = [
   { id: "9.04", habla: "aurelio", texto: "Per…",
     fantasma: "date la vuelta y espera", nota: "Se calla a media palabra. Aparece difuminada en pantalla la frase de Virginia, \"date la vuelta y espera\"." },
   { id: "9.05",
-    fondo: "aula-aurelio", musica: "no", efecto: "corte", nota: "La música se corta en seco. Aurelio se gira y vemos lo que ve él. El aula está vacía. Silencio hasta la 9.10." },
+    fondo: "aula-aurelio", musica: "principal", volumen: 60, efecto: "corte", nota: "La música se corta en seco y entra el tema principal. Aurelio se gira y vemos lo que ve él. El aula está vacía." },
   { id: "9.06", habla: "aurelio", texto: "¿Nayra?" },
   { id: "9.07", habla: "aurelio", texto: "¿Aday?" },
   { id: "9.08", texto: "Las anécdotas al final, por favor.",
@@ -367,7 +368,7 @@ const ESCENAS = [
   { id: "9.09", texto: "No hay de qué preocuparse.",
     fondo: "aula gris", grande: "difuminado", nota: "Vuelve el fondo de la escena 5, pero Nayra no está. Texto grande y difuminado, sin caja." },
   { id: "9.10", habla: "narradores", texto: "Aquella mañana no faltó nadie. Había pasado lista.",
-    fondo: "aula", personajes: ["aurelio-triste 50"], musica: "tema", volumen: 40, nota: "Suena música, muy suave." },
+    fondo: "aula", personajes: ["aurelio-triste 50"], volumen: 40, nota: "El tema principal sigue, muy suave." },
   { id: "9.11", habla: "narradores", texto: "Estaban sentados, pero no estaban con él. El aula siempre estuvo vacía.",
     fondo: "aula-aurelio", nota: "Se ve otra vez el aula vacía." },
   { id: "9.12",

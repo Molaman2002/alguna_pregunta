@@ -78,18 +78,6 @@ main>section{height:100%;overflow:auto;padding:18px}
 #pistas>button[aria-current=true]{background:var(--tiza);color:#16302c}
 #pistas>button[aria-current=true] small{color:#3a5550}
 #pista{overflow:auto;padding:18px 22px;max-width:1150px}
-#onda{position:relative;height:190px;margin:30px 0 34px;background:var(--campo);border-radius:4px;touch-action:none;cursor:pointer}
-#onda canvas{position:absolute;inset:0;width:100%;height:100%}
-#onda .vacia{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;color:var(--suave)}
-.tope{position:absolute;top:0;bottom:0;width:24px;margin-left:-12px;cursor:ew-resize;touch-action:none}
-.tope::before{content:"";position:absolute;left:11px;top:0;bottom:0;width:2.5px;background:var(--c)}
-.tope span{position:absolute;left:50%;transform:translateX(-50%);padding:1px 8px;border-radius:3px;background:var(--c);color:#0d1716;font-size:13px;white-space:nowrap}
-.tope.arriba span{top:-24px}.tope.abajo span{bottom:-24px}
-.tope.izq span{left:11px;transform:none}.tope.der span{left:auto;right:11px;transform:none}
-#cabezal{position:absolute;top:0;bottom:0;width:2px;background:#fff;pointer-events:none}
-.puntos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0 20px}
-.puntos .cosa{margin:0;border-top:4px solid var(--c)}
-.puntos .fila{flex-wrap:nowrap}
 .ajustes{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px 30px;margin-bottom:22px}
 
 /* rejillas */
@@ -402,104 +390,32 @@ function pintaFicha() {
 }
 
 /* ---------- Música ---------- */
-var pista = null, sonando = null, picos = {}, dura = {}, cab = 0, relojCab = 0;
-var tiempo = function (s) { s = Math.max(0, s || 0); var m = Math.floor(s / 60), r = (s - m * 60).toFixed(1); return m + ':' + (r < 10 ? '0' : '') + r; };
-var red = function (v) { return Math.round(v * 100) / 100; };
-function paraTodo() { if (sonando) { sonando.para(0); sonando = null; } clearInterval(relojCab); pintaCab(); var b = $('m-para'); if (b) b.disabled = true; }
+var pista = null, sonando = null;
+function paraTodo() { if (sonando) { sonando.para(0); sonando = null; } }
 function escucha(desde) {
-  SONIDO.abre(); if (oigo) suenaPrevia(false); paraTodo(); var m = H.musica[pista];
-  sonando = new SONIDO.Pista('musica', m, function () { paraTodo(); }); sonando.toca(1, desde); $('m-para').disabled = false;
-  relojCab = setInterval(function () { if (!sonando) return; cab = sonando.tiempo(); pintaCab(); }, 50);
+  SONIDO.abre(); if (oigo) suenaPrevia(false); paraTodo();
+  var esta = sonando = new SONIDO.Pista('musica', SONIDO.libre(H.musica[pista], desde), function () { if (sonando === esta) paraTodo(); }).toca(1, desde);
 }
-function pintaCab() { var c = $('cabezal'), t = $('m-tiempo'); if (c && dura[pista]) c.style.left = Math.min(100, cab / dura[pista] * 100) + '%'; if (t) t.textContent = tiempo(cab) + ' de ' + tiempo(dura[pista]); }
 function usos(k) { var l = todas().filter(function (x) { return x.d.musica === k; }).map(function (x) { return x.d.id; }); return l; }
 function pintaPistas() {
   var z = $('pistas'); z.replaceChildren(el('h2', { texto: 'Canciones' }));
   Object.keys(H.musica).forEach(function (k) {
-    var u = usos(k), b = el('button', { type: 'button', onclick: function () { paraTodo(); pista = k; cab = 0; pintaPistas(); pintaPista(); } }, k, el('small', { texto: H.musica[k].archivo }), el('small', { texto: (u.length ? 'Entra en ' + u.join(', ') : 'No se usa en ninguna escena') + (H.portada.musica === k ? ' y en la portada' : '') }));
+    var u = usos(k), b = el('button', { type: 'button', onclick: function () { paraTodo(); pista = k; pintaPistas(); pintaPista(); } }, k, el('small', { texto: H.musica[k].archivo }), el('small', { texto: (u.length ? 'Entra en ' + u.join(', ') : 'No se usa en ninguna escena') + (H.portada.musica === k ? ' y en la portada' : '') }));
     if (k === pista) b.setAttribute('aria-current', 'true'); z.append(b);
   });
   z.append(boton('Añadir canción', function () { var n = 1; while (H.musica['cancion-' + n]) n++; pista = 'cancion-' + n; H.musica[pista] = { archivo: 'nombre del archivo.mp3', volumen: 75, empieza: 0, bucleDesde: 0, bucleHasta: 0, cruce: 2, entrada: 1.5, salida: 1.6 }; cambia(true); pintaPistas(); pintaPista(); }));
 }
-function analiza(k, datos) {
-  var A = window.OfflineAudioContext || window.webkitOfflineAudioContext; if (!A) return Promise.reject();
-  return new A(1, 1, 22050).decodeAudioData(datos).then(function (b) {
-    var c = b.getChannelData(0), n = 1400, paso = Math.max(1, Math.floor(c.length / n)), p = [], mayor = .01;
-    for (var i = 0; i < n; i++) { var m = 0; for (var j = i * paso; j < (i + 1) * paso; j += 4) { var v = Math.abs(c[j] || 0); if (v > m) m = v; } p.push(m); if (m > mayor) mayor = m; }
-    picos[k] = p.map(function (v) { return v / mayor; }); dura[k] = b.duration;
-  });
-}
 function pintaPista() {
   var z = $('pista'), k = pista, m = H.musica[k]; z.replaceChildren(); if (!m) return;
-  var archivo = el('input', { value: m.archivo, spellcheck: false }); archivo.onchange = function () { m.archivo = archivo.value.trim(); delete picos[k]; delete dura[k]; paraTodo(); cambia(true); pintaPistas(); pintaPista(); };
-  var onda = el('div', { id: 'onda' }), lienzo = el('canvas');
-  z.append(el('h2', { texto: k }), el('div', { className: 'dos' }, campo('Archivo de la carpeta musica', archivo)), onda);
-  onda.append(lienzo);
-  var mensaje = el('div', { className: 'vacia', texto: 'Cargando la canción…' }); onda.append(mensaje);
-
-  var PUNTOS = [['empieza', 'Empieza', '#ffd071', 'abajo', 'La primera vez arranca aquí.'], ['bucleDesde', 'Vuelve aquí', '#6fd8cb', 'arriba', 'Al dar la vuelta, salta a este punto.'], ['bucleHasta', 'Da la vuelta', '#ff9b82', 'arriba', 'Al llegar aquí vuelve al punto verde.']];
-  var T = function () { return dura[k] || 0; }, val = function (c) { return c === 'bucleHasta' ? (m.bucleHasta > 0 ? Math.min(m.bucleHasta, T() || m.bucleHasta) : T()) : m[c] || 0; };
-  var fija = function (c, v) {
-    v = Math.max(0, T() ? Math.min(T(), v) : v);
-    if (c === 'bucleHasta') { v = Math.max(v, (m.bucleDesde || 0) + .5); m.bucleHasta = T() && v >= T() - .05 ? 0 : red(v); }
-    else if (c === 'bucleDesde') m.bucleDesde = red(T() ? Math.min(v, val('bucleHasta') - .5) : v);
-    else m.empieza = red(T() ? Math.min(v, val('bucleHasta') - .5) : v);
-    if (sonando) sonando.cambia(m); cambia(true); dibuja();
-  };
-  var topes = {}, numeros = {};
-  function dibuja() {
-    var w = onda.clientWidth, h = onda.clientHeight, r = window.devicePixelRatio || 1, g = lienzo.getContext('2d'); if (!w) return;
-    lienzo.width = w * r; lienzo.height = h * r; g.scale(r, r);
-    if (T()) {
-      var a = val('bucleDesde') / T() * w, b = val('bucleHasta') / T() * w; g.fillStyle = '#1d3a34'; g.fillRect(a, 0, b - a, h);
-      var p = picos[k]; if (p) for (var x = 0; x < w; x += 3) { var v = p[Math.floor(x / w * p.length)] || 0, y = Math.max(2, v * h * .84), s = x / w * T(); g.fillStyle = s >= val('bucleDesde') && s <= val('bucleHasta') ? '#d9e6df' : s < val('empieza') || s > val('bucleHasta') ? '#40554f' : '#8fa59c'; g.fillRect(x, (h - y) / 2, 2, y); }
-    }
-    PUNTOS.forEach(function (q) {
-      var t = topes[q[0]], pc = T() ? val(q[0]) / T() * 100 : 0; t.style.left = pc + '%'; t.hidden = !T();
-      t.className = 'tope ' + q[3] + (pc < 8 ? ' izq' : pc > 92 ? ' der' : ''); t.setAttribute('aria-valuenow', red(val(q[0]))); t.setAttribute('aria-valuetext', tiempo(val(q[0])));
-      if (document.activeElement !== numeros[q[0]]) numeros[q[0]].value = red(val(q[0]));
-    });
-    pintaCab();
-  }
-  var enX = function (ev) { var c = onda.getBoundingClientRect(); return Math.max(0, Math.min(1, (ev.clientX - c.left) / c.width)) * T(); };
-  onda.onpointerdown = function (ev) { if (ev.target.closest('.tope') || !T()) return; cab = enX(ev); if (sonando) escucha(cab); else pintaCab(); };
-  PUNTOS.forEach(function (q) {
-    var t = topes[q[0]] = el('div', { className: 'tope', estilo: '--c:' + q[2], tabIndex: 0, role: 'slider', 'aria-label': q[1], hidden: true }, el('span', { texto: q[1] }));
-    t.onpointerdown = function (ev) { ev.preventDefault(); t.focus(); t.setPointerCapture(ev.pointerId); t.onpointermove = function (e2) { fija(q[0], enX(e2)); }; };
-    t.onpointerup = t.onpointercancel = function () { t.onpointermove = null; };
-    t.onkeydown = function (ev) { var s = ev.shiftKey ? 1 : .1, n = ev.key === 'ArrowLeft' ? -s : ev.key === 'ArrowRight' ? s : 0; if (n) { ev.preventDefault(); fija(q[0], val(q[0]) + n); } };
-    onda.append(t);
-  });
-  onda.append(el('div', { id: 'cabezal' }));
-
-  z.append(el('div', { className: 'fila' }, boton('Escuchar desde el principio', function () { escucha(); }, 'si'), boton('Escuchar desde la línea blanca', function () { escucha(cab); }), boton('Escuchar la vuelta', function () { escucha(Math.max(0, val('bucleHasta') - 4 - (+m.cruce || 0))); }), el('button', { id: 'm-para', type: 'button', texto: 'Parar', disabled: true, onclick: paraTodo }), el('span', { id: 'm-tiempo', className: 'nota' })));
-  var pu = el('div', { className: 'puntos' });
-  PUNTOS.forEach(function (q) {
-    var i = numeros[q[0]] = el('input', { type: 'number', min: 0, step: .1 }); i.setAttribute('aria-label', q[1] + ', en segundos'); i.onchange = function () { fija(q[0], +i.value || 0); i.value = red(val(q[0])); };
-    pu.append(el('div', { className: 'cosa', estilo: '--c:' + q[2] }, el('b', { texto: q[1] }), el('p', { className: 'nota', texto: q[4], estilo: 'margin:2px 0 8px' }), el('div', { className: 'fila' }, i, el('span', { className: 'nota', texto: 's' }), boton('Poner aquí', function () { fija(q[0], cab); }))));
-  });
-  z.append(pu);
+  var archivo = el('input', { value: m.archivo, spellcheck: false }); archivo.onchange = function () { m.archivo = archivo.value.trim(); paraTodo(); cambia(true); pintaPistas(); pintaPista(); };
+  z.append(el('h2', { texto: k }), el('div', { className: 'dos' }, campo('Archivo de la carpeta musica', archivo)));
+  SONIDO.Trozo(z, { m: m, alta: true, cambia: function () { cambia(true); }, suena: escucha, para: paraTodo, pista: function () { return sonando && sonando.va() ? sonando : null; } });
   var aj = function (t, c, max, paso, nota) { return el('div', {}, desliza(t, m[c] === undefined ? 0 : m[c], 0, max, function (v) { m[c] = v; if (sonando) sonando.cambia(m); cambia(true); }, paso), el('p', { className: 'nota', texto: nota })); };
-  z.append(el('div', { className: 'ajustes' }, aj('Volumen', 'volumen', 100, 1, 'Para igualar unas canciones con otras.'), aj('Mezcla', 'cruce', 8, .5, 'Segundos en los que el final se funde con el principio al dar la vuelta. En 0 salta de golpe.'), aj('Entrada', 'entrada', 8, .5, 'Segundos que tarda en subir al empezar.'), aj('Salida', 'salida', 8, .5, 'Segundos que tarda en apagarse al cambiar de escena.')));
+  z.append(el('div', { className: 'ajustes' }, aj('Volumen', 'volumen', 100, 1, 'Para igualar unas canciones con otras.'), aj('Mezcla', 'cruce', 8, .1, 'Segundos en los que el final se funde con el principio al dar la vuelta. En 0 salta de golpe.'), aj('Entrada', 'entrada', 8, .1, 'Segundos que tarda en subir al empezar.'), aj('Salida', 'salida', 8, .1, 'Segundos que tarda en apagarse al cambiar de escena.')));
   var u = usos(k), f = el('div', { className: 'fila' }); u.forEach(function (id) { f.append(boton(id, function () { abre('escenas'); irA(id); })); });
   z.append(el('div', { className: 'bloque' }, el('h3', { texto: 'Dónde entra' }), u.length ? f : el('p', { className: 'nota', texto: 'En ninguna escena todavía. Se elige en la pestaña Escenas, en Música y sonido.' })));
   if (!u.length && H.portada.musica !== k) z.append(boton('Quitar esta canción de la lista', function () { delete H.musica[k]; paraTodo(); pista = Object.keys(H.musica)[0]; cambia(true); pintaPistas(); pintaPista(); }, 'poco'));
-  $('m-para').disabled = !sonando;
-
-  var sinOnda = function (t) {
-    var i = el('input', { type: 'file', accept: 'audio/*', hidden: true }); i.onchange = function () { var a = i.files[0]; if (!a) return; SONIDO.locales[m.archivo] = URL.createObjectURL(a); mensaje.textContent = 'Cargando la canción…'; a.arrayBuffer().then(function (b) { return analiza(k, b); }).then(listo, function () { sinOnda('Ese archivo no se puede leer.'); }); };
-    mensaje.replaceChildren(el('div', {}, el('p', { texto: t, estilo: 'margin-bottom:10px' }), boton('Elegir el mp3 de este ordenador', function () { i.click(); }), i));
-  };
-  var listo = function () { if (pista !== k || !onda.isConnected) return; mensaje.remove(); dibuja(); };
-  dibuja();
-  if (picos[k]) return listo();
-  var r = SONIDO.ruta('musica', m.archivo);
-  fetch(r).then(function (x) { if (!x.ok) throw 0; return x.arrayBuffer(); }).then(function (b) { return analiza(k, b); }).then(listo, function () {
-    sinOnda(location.protocol === 'file:' ? 'Con la web abierta desde una carpeta el navegador no deja dibujar la canción. Elígela aquí para verla.' : 'No encuentro musica/' + m.archivo + '. Súbelo a GitHub o elígelo aquí para probar.');
-  });
-  pintaPista.dibuja = dibuja;
 }
-window.addEventListener('resize', function () { if (!$('t-musica').hidden && pintaPista.dibuja) pintaPista.dibuja(); });
 
 /* ---------- Qué archivos existen ---------- */
 var existe = {};
@@ -639,9 +555,9 @@ window.addEventListener('beforeunload', function () { anota(); });
 /* ---------- Arranque ---------- */
 function borrador() {
   var b = null; try { b = JSON.parse(lee('borrador')); } catch (e) {}
-  if (!b || !b.datos) return; var publicado = H; H = b.datos; ultimo = JSON.stringify(H);
+  var junto = juntaBorrador(b, H); if (!junto) return; var publicado = H; H = junto; if (escribeHistoria(H) === guardado) { pon('borrador', null); return; } ultimo = JSON.stringify(H);
   var tira = boton('Descartar mis cambios', function () { H = publicado; ultimo = JSON.stringify(H); pasado = []; pon('borrador', null); $('aviso').hidden = true; pintaTodo(); });
-  avisa(b.base === guardado ? 'Sigues con los cambios que dejaste sin guardar.' : 'Tienes cambios sin guardar, y la historia publicada ha cambiado desde entonces. Si guardas, se queda la tuya.', tira);
+  avisa(b.base === guardado ? 'Sigues con los cambios que dejaste sin guardar.' : 'La historia publicada ha cambiado desde la última vez. He puesto encima lo que tenías sin guardar.', tira);
 }
 function empieza() { borrador(); ultimo = JSON.stringify(H);
   /* desde la película se puede llegar directo a una diapositiva o a guardar */
