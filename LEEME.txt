@@ -1,0 +1,30 @@
+¿ALGUNA PREGUNTA?
+Novela visual. Funciona como una página web.
+
+Para verla en el ordenador, abre index.html con doble clic.
+
+QUÉ HAY EN CADA SITIO
+historia.js     todos los textos y lo que pasa en cada diapositiva. Es lo que se edita.
+motor.js        el programa que mueve la película
+estilo.css      colores, letra y tamaños
+index.html      la página
+fondos, personajes, objetos, musica, sonidos
+                aquí van los archivos. Dentro de cada una hay un LEEME con los nombres.
+
+CÓMO CAMBIAR UN TEXTO
+Abre historia.js, busca el número de la diapositiva (por ejemplo 3.11)
+y cambia lo que está entre comillas después de texto.
+No borres las comillas ni la coma del final.
+
+CÓMO CAMBIAR UN DIBUJO
+Sube el nuevo con el mismo nombre a su carpeta.
+Si antes era .jpg y ahora es .png, borra el antiguo.
+
+CÓMO SABER QUÉ FALTA
+Con la película abierta, entra en Menú y activa Modo edición.
+En cada diapositiva salen los archivos que usa y, en rojo, los que faltan.
+También se puede escribir un número de diapositiva y saltar a ella.
+
+CRÉDITOS DE IMÁGENES Y MÚSICA
+La lista de autores se añade en la última diapositiva de historia.js (9.31),
+separando las líneas con \n

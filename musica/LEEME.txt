@@ -1,0 +1,18 @@
+MÚSICA
+Los nombres tienen que ir igual que aquí, en minúscula, sin tildes ni espacios.
+En mp3. Se repite sola y el programa hace los cambios de volumen.
+
+portada.mp3   tema principal, suena en la portada, al principio y al final
+     sale en 1.01, 9.10
+aurelio.mp3   casa de Aurelio y sus clases
+     sale en 1.05, 2.01, 5.01, 9.01
+quimica.mp3   laboratorio de Molaye
+     sale en 3.01
+plastica.mp3   clase de Daniela
+     sale en 4.01
+cafeteria.mp3   cafetería con Kevin
+     sale en 6.01
+claustro.mp3   primera parte del claustro
+     sale en 7.01
+reflexion.mp3   segunda parte del claustro, desde que habla Virginia
+     sale en 7.16

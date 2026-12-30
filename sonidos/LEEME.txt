@@ -1,0 +1,27 @@
+SONIDOS CORTOS
+Los nombres tienen que ir igual que aquí, en minúscula, sin tildes ni espacios.
+En mp3, de 1 a 4 segundos. Son opcionales, si falta uno no pasa nada.
+reloj se repite durante la escena de la noche.
+
+despertador.mp3
+     sale en 1.04
+cafetera.mp3
+     sale en 1.08, 8.08
+puerta.mp3
+     sale en 1.13, 3.02, 3.15, 5.10
+reloj.mp3
+     sale en 2.04, 8.01
+tiza.mp3
+     sale en 2.07, 5.04, 9.01
+risas.mp3
+     sale en 3.03
+murmullo.mp3
+     sale en 3.05, 9.26
+timbre.mp3
+     sale en 5.02
+platos.mp3
+     sale en 6.01
+boligrafo.mp3
+     sale en 7.06
+silla.mp3
+     sale en 9.12, 9.15

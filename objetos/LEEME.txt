@@ -1,0 +1,36 @@
+OBJETOS
+Los nombres tienen que ir igual que aquí, en minúscula, sin tildes ni espacios.
+PNG con fondo transparente, de unos 1000 píxeles de ancho.
+
+cafetera.png   cafetera
+     sale en 1.06, 8.08
+espejo.png   espejo
+     sale en 1.10
+maletin.png   maletín
+     sale en 1.12
+reloj.png   reloj de pared
+     sale en 2.04
+vaso.png   vaso con agua
+     sale en 3.02
+bascula.png   báscula sin número
+     sale en 3.04
+bascula-110.png   la misma báscula marcando 110
+     sale en 3.10, 3.11
+mural-0.png   papel del mural sin líneas
+     sale en 4.06
+mural-3.png   el mismo con las tres líneas
+     sale en 4.07
+mural-1.png   el mismo con la primera línea
+     sale en 4.07
+mural-2.png   el mismo con dos líneas
+     sale en 4.07
+acta.png   papel del acta
+     sale en 5.04, 5.08
+lista.png   lista de clase
+     sale en 5.07, 8.01, 8.02
+barras-0.png   gráfica sin barras
+     sale en 7.01
+barras-1.png   gráfica con la primera barra (9)
+     sale en 7.02
+barras-2.png   gráfica con las dos barras (9 y 3)
+     sale en 7.03

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>¿Alguna pregunta? Novela visual</title>
+<meta name="claude:search" content="Novela visual en español sobre Aurelio, profesor de Historia de un instituto de Tenerife que pregunta siempre lo mismo y nunca espera la respuesta. Nueve escenas que se pasan como una película, con personajes, fondos, objetos y sonido.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d1716">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<main id="app">
+  <div id="escena">
+    <div id="camara">
+      <div id="fondos"></div>
+      <div id="personajes"></div>
+      <div id="objetos"></div>
+    </div>
+    <div id="vineta"></div>
+    <div id="rotulo"></div>
+    <div id="fantasma"></div>
+    <div id="grande"></div>
+    <div id="velo"></div>
+    <div id="toque"></div>
+  </div>
+  <div id="caja" aria-live="polite">
+    <div id="quien"></div>
+    <p id="texto"></p>
+    <span id="sigue" aria-hidden="true"></span>
+  </div>
+  <div id="barra">
+    <button id="b-atras" type="button">Atrás</button>
+    <button id="b-menu" type="button">Menú</button>
+  </div>
+  <div id="edicion" hidden></div>
+
+  <section id="portada">
+    <div id="p-fondo"></div>
+    <div id="p-centro">
+      <h1 id="p-titulo"></h1>
+      <div id="p-toca">Toca para entrar en clase</div>
+      <nav id="p-botones" hidden>
+        <button id="b-seguir" type="button" hidden>Continuar</button>
+        <button id="b-empezar" type="button">Empezar</button>
+        <button id="b-escenas" type="button">Escenas</button>
+      </nav>
+    </div>
+  </section>
+
+  <section id="menu" hidden>
+    <div id="m-caja">
+      <h2>Menú</h2>
+      <div id="m-opciones">
+        <button id="m-volver" type="button">Volver</button>
+        <button id="m-auto" type="button" aria-pressed="false">Pasar solo</button>
+        <button id="m-sonido" type="button" aria-pressed="true">Sonido</button>
+        <button id="m-pantalla" type="button">Pantalla completa</button>
+        <button id="m-editar" type="button" aria-pressed="false">Modo edición</button>
+        <button id="m-portada" type="button">Ir a la portada</button>
+      </div>
+      <h3>Escenas</h3>
+      <ol id="m-escenas"></ol>
+    </div>
+  </section>
+  <div id="fallo" hidden></div>
+</main>
+<script>
+/* Si historia.js tiene una errata, lo dice en pantalla en vez de quedarse en blanco */
+window.addEventListener('error', function (e) {
+  if (!e.message) return;
+  var f = document.getElementById('fallo');
+  if (!f.hidden) return; /* solo cuenta el primer fallo */
+  f.hidden = false;
+  f.textContent = 'Hay una errata en ' + String(e.filename || '').split('/').pop().split('?')[0] + ', cerca de la línea ' + e.lineno +
+    '. Suele faltar una coma o unas comillas. (' + e.message + ')';
+});
+</script>
+<script src="historia.js"></script>
+<script src="motor.js"></script>
+</body>
+</html>

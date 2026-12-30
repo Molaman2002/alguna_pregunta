@@ -1,0 +1,26 @@
+FONDOS
+Los nombres tienen que ir igual que aquí, en minúscula, sin tildes ni espacios.
+Imagen horizontal de 1920 x 1080. Vale .jpg o .png.
+
+casa-manana.jpg   cocina o casa de Aurelio, amaneciendo
+     sale en 1.05
+aula-4b.jpg   aula con alumnado (si no encuentran una, la misma aula vacía también sirve)
+     sale en 2.01, 2.14, 2.15, 5.01, 9.12
+pasillo.jpg   pasillo del instituto
+     sale en 2.16, 3.01, 3.15
+laboratorio.jpg   laboratorio de química
+     sale en 3.02
+plastica.jpg   aula de Plástica
+     sale en 4.01
+aula-vacia.jpg   la misma aula, sin nadie
+     sale en 5.02, 9.05, 9.08
+cafeteria.jpg   cafetería
+     sale en 6.01
+sala-profesores.jpg   sala de profesores
+     sale en 7.01
+casa-noche.jpg   la misma casa, de noche
+     sale en 8.01
+pizarra.jpg   pizarra de cerca, para la clase del final
+     sale en 9.01
+portada.jpg   imagen de la portada, de momento puede ser la misma que aula-vacia
+     sale en portada

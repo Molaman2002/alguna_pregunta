@@ -1,0 +1,64 @@
+PERSONAJES
+Los nombres tienen que ir igual que aquí, en minúscula, sin tildes ni espacios.
+PNG con fondo transparente, vertical, de 1280 x 2000, de la cabeza a la cadera
+y con el cuerpo tocando el borde de abajo.
+Todas las expresiones de un personaje con el mismo tamaño y en el mismo sitio.
+Siempre a color. El gris lo pone el programa.
+Si falta una expresión se usa la normal.
+
+aday-contento.png
+     sale en 4.04, 4.08, 4.09, 9.20, 9.21, 9.26, 9.27
+aday-dormido.png
+     sale en 2.07, 2.08, 2.10, 2.11, 2.12
+aday-normal.png
+     sale en 2.02, 2.03, 2.05, 2.06, 4.05, 4.06 y más
+aurelio-contento.png
+     sale en 1.07, 1.09, 1.11, 2.12, 2.16, 6.03 y más
+aurelio-espalda.png
+     sale en 2.07, 2.08, 2.10, 2.11, 9.01
+aurelio-normal.png
+     sale en 1.06, 1.08, 1.12, 2.02, 2.03, 2.14 y más
+aurelio-serio.png
+     sale en 1.05, 1.10, 2.01, 2.05, 2.06, 3.13 y más
+aurelio-sorprendido.png
+     sale en 3.01, 4.10, 6.11, 7.06, 9.06, 9.13, 9.20, 9.21
+aurelio-triste.png
+     sale en 7.20, 7.21, 7.23, 8.06, 8.07, 8.08 y más
+daniela-contento.png
+     sale en 4.04, 4.09
+daniela-normal.png
+     sale en 4.01, 4.02, 4.03, 4.05, 4.06, 4.07 y más
+jorge-normal.png
+     sale en 7.01
+jorge-serio.png
+     sale en 7.05, 7.09
+kevin-normal.png
+     sale en 6.01, 6.03, 6.08, 6.11, 6.13, 6.14, 7.08, 7.15
+kevin-riendo.png
+     sale en 6.05, 6.06, 6.10
+molaye-contento.png
+     sale en 3.02, 3.03, 3.06, 3.09, 3.12, 3.13
+molaye-normal.png
+     sale en 3.04, 3.05, 3.07, 3.08, 3.10, 7.08, 7.13
+nayra-contento.png
+     sale en 3.03, 3.09, 3.12, 4.02, 9.19, 9.20, 9.21, 9.27
+nayra-mano.png
+     sale en 2.03, 2.04, 2.05, 3.05, 3.08, 9.26
+nayra-normal.png
+     sale en 2.02, 2.10, 2.11, 2.12, 3.06, 3.07 y más
+nayra-triste.png
+     sale en 2.06, 2.07, 5.05, 5.09, 9.17
+virginia-normal.png
+     sale en 7.16, 7.17, 7.18, 7.21
+virginia-serio.png
+     sale en 7.08, 7.20
+yeremay-contento.png
+     sale en 3.03, 3.07, 3.12, 4.03, 9.27
+yeremay-mano.png
+     sale en 2.11, 3.05, 3.06, 9.26
+yeremay-normal.png
+     sale en 2.02, 2.03, 2.05, 2.06, 2.08, 2.10 y más
+yeremay-sorprendido.png
+     sale en 3.11, 9.21
+yeremay-ventana.png
+     sale en 2.07
