@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Administrador de ¿Alguna pregunta?</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<style>
+@font-face{font-family:Tiza;src:url(fuentes/tiza.woff2);font-display:swap}
+@font-face{font-family:Texto;src:url(fuentes/texto.woff2);font-weight:600;font-display:swap}
+:root{color-scheme:dark;--fondo:#0d1716;--panel:#14241f;--campo:#0a1211;--raya:#2f4a43;--tiza:#f5f1e4;--suave:#a9bab2;--amarillo:#ffd071;--rojo:#ff9b82;--verde:#6fd8cb}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{display:flex;flex-direction:column;background:var(--fondo);color:var(--tiza);font:600 15px/1.4 Texto,system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:36px;padding:0 13px;background:none;border:1.5px solid var(--raya);border-radius:4px;white-space:nowrap}
+button:hover{border-color:var(--tiza)}
+button:disabled{opacity:.4;cursor:default}
+button.si{background:var(--tiza);color:#16302c;border-color:var(--tiza)}
+button.poco{border-color:transparent;padding:0 8px;color:var(--suave)}
+button.poco:hover{color:var(--tiza);border-color:var(--raya)}
+:focus-visible{outline:2.5px solid var(--amarillo);outline-offset:2px}
+input,select,textarea{width:100%;min-height:36px;padding:6px 9px;background:var(--campo);border:1.5px solid var(--raya);border-radius:4px}
+textarea{resize:vertical;min-height:84px}
+input[type=range]{padding:0;min-height:26px;accent-color:var(--amarillo);border:0;background:none}
+input[type=checkbox]{width:18px;min-height:18px;height:18px;accent-color:var(--amarillo)}
+input[type=color]{padding:2px;width:46px}
+h1{font:400 25px/1 Tiza,serif}
+h2{font:400 24px/1.1 Tiza,serif;margin-bottom:12px}
+h3{font-size:15px;color:var(--amarillo);margin-bottom:8px}
+p.nota,.nota{color:var(--suave);font-size:14px}
+a{color:var(--verde)}
+code{font:600 .95em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:10px 18px;border-bottom:1.5px solid var(--raya)}
+#pestanas{display:flex;gap:2px;flex-wrap:wrap}
+#pestanas button{border:0;border-bottom:3px solid transparent;border-radius:0;color:var(--suave)}
+#pestanas button[aria-selected=true]{color:var(--tiza);border-color:var(--amarillo)}
+#acciones{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#estado{color:var(--suave);font-size:14px}
+#estado.cambia{color:var(--amarillo)}
+#aviso{padding:10px 18px;background:#3a2f14;color:var(--tiza);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+main{flex:1;min-height:0}
+main>section{height:100%;overflow:auto;padding:18px}
+
+/* escenas */
+#t-escenas{display:grid;grid-template-columns:250px minmax(420px,1fr) 400px;padding:0;overflow:hidden}
+#lista,#ficha{overflow:auto;padding:14px}
+#lista{border-right:1.5px solid var(--raya)}
+#ficha{border-left:1.5px solid var(--raya)}
+#lista summary{cursor:pointer;padding:8px 2px;color:var(--amarillo)}
+#lista ol{list-style:none;padding:0}
+#lista li button{display:grid;grid-template-columns:44px 1fr;width:100%;text-align:left;border:0;padding:5px 6px;min-height:32px;white-space:normal;font-size:14px;line-height:1.3;border-radius:3px}
+#lista li button span:last-child{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#lista li button span:first-child{color:var(--suave)}
+#lista li button:hover{background:var(--panel)}
+#lista li button[aria-current=true]{background:var(--tiza);color:#16302c}
+#lista li button[aria-current=true] span:first-child{color:#16302c}
+#centro{padding:16px;overflow:auto;display:flex;flex-direction:column;gap:12px}
+#marco{position:relative;width:100%;aspect-ratio:16/9;background:#000}
+#marco iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.fila{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.campo{display:block;margin-bottom:12px}
+.campo>span,.et{display:block;font-size:14px;color:var(--suave);margin-bottom:3px}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.marca{display:inline-flex;align-items:center;gap:7px;min-height:32px}
+.bloque{border-top:1.5px solid var(--raya);padding-top:14px;margin-top:4px;margin-bottom:14px}
+.cosa{background:var(--panel);border-radius:5px;padding:10px;margin-bottom:8px}
+.desliza{display:grid;grid-template-columns:86px 1fr 40px;gap:8px;align-items:center;font-size:14px;color:var(--suave)}
+.desliza output{text-align:right;color:var(--tiza);font-variant-numeric:tabular-nums}
+
+/* música */
+#t-musica{display:grid;grid-template-columns:270px minmax(0,1fr);padding:0;overflow:hidden}
+#pistas{border-right:1.5px solid var(--raya);padding:14px;overflow:auto}
+#pistas>button{display:block;width:100%;height:auto;text-align:left;margin-bottom:6px;padding:9px 11px;white-space:normal;line-height:1.3}
+#pistas>button small{display:block;color:var(--suave);font-size:13px;overflow-wrap:anywhere}
+#pistas>button[aria-current=true]{background:var(--tiza);color:#16302c}
+#pistas>button[aria-current=true] small{color:#3a5550}
+#pista{overflow:auto;padding:18px 22px;max-width:1150px}
+#onda{position:relative;height:190px;margin:30px 0 34px;background:var(--campo);border-radius:4px;touch-action:none;cursor:pointer}
+#onda canvas{position:absolute;inset:0;width:100%;height:100%}
+#onda .vacia{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;color:var(--suave)}
+.tope{position:absolute;top:0;bottom:0;width:24px;margin-left:-12px;cursor:ew-resize;touch-action:none}
+.tope::before{content:"";position:absolute;left:11px;top:0;bottom:0;width:2.5px;background:var(--c)}
+.tope span{position:absolute;left:50%;transform:translateX(-50%);padding:1px 8px;border-radius:3px;background:var(--c);color:#0d1716;font-size:13px;white-space:nowrap}
+.tope.arriba span{top:-24px}.tope.abajo span{bottom:-24px}
+.tope.izq span{left:11px;transform:none}.tope.der span{left:auto;right:11px;transform:none}
+#cabezal{position:absolute;top:0;bottom:0;width:2px;background:#fff;pointer-events:none}
+.puntos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0 20px}
+.puntos .cosa{margin:0;border-top:4px solid var(--c)}
+.puntos .fila{flex-wrap:nowrap}
+.ajustes{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px 30px;margin-bottom:22px}
+
+/* rejillas */
+.rejilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:12px}
+.rejilla.anchas{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.carta{background:var(--panel);border-radius:5px;padding:9px;font-size:14px;min-width:0}
+.carta .ver{height:120px;background:#5f7d86 center/contain no-repeat;border-radius:3px;margin-bottom:7px;display:grid;place-items:center;text-align:center;color:var(--rojo);padding:8px}
+.anchas .ver{background-size:cover}
+.carta.falta .ver{background:var(--campo);border:1.5px dashed var(--rojo)}
+.persona{border-top:1.5px solid var(--raya);padding:16px 0}
+.persona .fila input:not([type=color]){width:190px}
+.falta-l{list-style:none;padding:0;max-width:900px}
+.falta-l li{display:grid;grid-template-columns:minmax(220px,330px) 1fr;gap:14px;padding:8px 0;border-top:1.5px solid var(--raya)}
+dialog{margin:auto;width:min(620px,calc(100vw - 30px));max-height:calc(100vh - 30px);overflow:auto;padding:22px;background:var(--panel);color:var(--tiza);border:1.5px solid var(--raya);border-radius:7px}
+dialog::backdrop{background:rgba(0,0,0,.65)}
+dialog ol{padding-left:20px;margin:8px 0 14px;color:var(--suave);font-size:14px}
+#g-dice{margin-top:12px}
+#g-dice.mal{color:var(--rojo)}#g-dice.bien{color:var(--verde)}
+@media (max-width:1180px){#t-escenas{grid-template-columns:210px minmax(0,1fr) 340px}}
+@media (max-width:900px){
+  #t-escenas,#t-musica{display:block;overflow:auto}
+  #lista,#pistas{max-height:32vh;border-right:0;border-bottom:1.5px solid var(--raya)}
+  #ficha{border-left:0}.puntos{grid-template-columns:1fr}.falta-l li{grid-template-columns:1fr;gap:2px}
+}
+/* entrada con código */
+#puerta{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:var(--fondo);padding:20px}
+#puerta form{width:min(320px,100%);display:grid;gap:12px}
+#puerta h1{font-size:36px}
+#puerta input{min-height:50px;font-size:24px;letter-spacing:.3em;text-align:center}
+#puerta button{min-height:46px}
+#puerta p{min-height:1.4em;color:var(--rojo)}
+.cerrado>header,.cerrado>main,.cerrado>#aviso{visibility:hidden}
+</style>
+</head>
+<body class="cerrado">
+<div id="puerta"><form>
+  <h1>Administrador</h1>
+  <label for="codigo">Escribe el código para entrar</label>
+  <input id="codigo" type="password" inputmode="numeric" autocomplete="off" autofocus>
+  <button class="si">Entrar</button>
+  <p id="p-mal" role="alert"></p>
+</form></div>
+<header>
+  <h1>Administrador</h1>
+  <nav id="pestanas" role="tablist">
+    <button role="tab" data-t="escenas">Escenas</button>
+    <button role="tab" data-t="musica">Música</button>
+    <button role="tab" data-t="personajes">Personajes</button>
+    <button role="tab" data-t="archivos">Fondos, objetos y sonidos</button>
+    <button role="tab" data-t="falta">Lo que falta</button>
+  </nav>
+  <div id="acciones">
+    <span id="estado"></span>
+    <button id="deshacer" type="button">Deshacer</button>
+    <button id="ver" type="button">Ver como espectador</button>
+    <button id="guardar" class="si" type="button">Guardar</button>
+  </div>
+</header>
+<div id="aviso" hidden></div>
+<main>
+  <section id="t-escenas">
+    <div id="lista"></div>
+    <div id="centro">
+      <div id="marco"><iframe id="previa" src="index.html?previa" title="Vista previa" allow="autoplay"></iframe></div>
+      <div class="fila">
+        <button id="antes" type="button">Anterior</button>
+        <button id="luego" type="button">Siguiente</button>
+        <button id="otra" type="button">Repetir esta</button>
+        <button id="oir" type="button" aria-pressed="false">Activar sonido</button>
+      </div>
+      <p id="guion" class="nota"></p>
+      <div class="fila">
+        <button id="d-nueva" type="button">Añadir diapositiva detrás</button>
+        <button id="d-copia" type="button">Duplicar</button>
+        <button id="d-sube" type="button">Mover antes</button>
+        <button id="d-baja" type="button">Mover después</button>
+        <button id="d-borra" type="button">Borrar</button>
+      </div>
+    </div>
+    <div id="ficha"></div>
+  </section>
+  <section id="t-musica" hidden><div id="pistas"></div><div id="pista"></div></section>
+  <section id="t-personajes" hidden></section>
+  <section id="t-archivos" hidden></section>
+  <section id="t-falta" hidden></section>
+</main>
+<dialog id="g">
+  <h2>Guardar los cambios</h2>
+  <p class="nota">Todo lo que cambias aquí se escribe en un solo archivo, <code>historia.js</code>.</p>
+  <div class="bloque" style="margin-top:14px">
+    <h3>Guardar directo en GitHub</h3>
+    <details id="g-como"><summary>Cómo conseguir la clave (solo la primera vez)</summary>
+      <ol>
+        <li>Entra en <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">esta página de GitHub</a> con tu cuenta.</li>
+        <li>Ponle un nombre y una caducidad.</li>
+        <li>En Repository access elige Only select repositories y marca tu repositorio.</li>
+        <li>En Permissions añade Contents y ponlo en Read and write.</li>
+        <li>Pulsa Generate token, copia la clave y pégala aquí abajo.</li>
+      </ol>
+    </details>
+    <div class="dos" style="margin-top:10px">
+      <label class="campo"><span>Dueño y repositorio</span><input id="g-repo" autocomplete="off" spellcheck="false"></label>
+      <label class="campo"><span>Rama</span><input id="g-rama" autocomplete="off" spellcheck="false"></label>
+    </div>
+    <label class="campo"><span>Clave</span><input id="g-clave" type="password" autocomplete="off"></label>
+    <label class="marca"><input id="g-recuerda" type="checkbox"> Recordar la clave en este ordenador</label>
+    <div class="fila" style="margin-top:12px"><button id="g-sube" class="si" type="button">Guardar en GitHub</button><button id="g-encima" type="button" hidden>Guardar lo mío encima</button></div>
+    <p id="g-dice" role="status"></p>
+  </div>
+  <div class="bloque">
+    <h3>O a mano</h3>
+    <div class="fila"><button id="g-baja" type="button">Descargar historia.js</button><span class="nota">Luego lo subes al repositorio y sustituye al que había.</span></div>
+  </div>
+  <div class="fila" style="justify-content:flex-end"><button id="g-cierra" type="button">Cerrar</button></div>
+</dialog>
+<script>window.SOLO_SONIDO = true;</script>
+<script src="historia.js"></script>
+<script src="motor.js"></script>
+<script>
+(function () {
+'use strict';
+/* ---------- Escribe historia.js con el mismo orden y los mismos comentarios ---------- */
+var CABECERA = [
+'/* ============================================================',
+'   HISTORIA. Todo lo que pasa en «¿Alguna pregunta?».',
+'   Lo normal es cambiarlo desde admin.html, que escribe este archivo solo.',
+'   También se puede tocar a mano. Cada diapositiva va entre llaves { } y acaba en coma.',
+'   Solo se escribe lo que CAMBIA. Si cambia el fondo se van los personajes',
+'   y objetos, salvo los que se escriban en esa misma diapositiva.',
+'',
+'   personajes  "nayra-mano 47 gris"   dibujo, posición de 0 a 100 y detalles',
+'               detalles   gris  medio  silueta  espejo  ancho  tam:70  sube:10',
+'   objetos     "cafetera 68 50 24"    objeto, horizontal, vertical y tamaño',
+'   fondo       "aula"   "aula gris"   "sala-profesores borroso"   "negro"',
+'   musica      un nombre de la lista MUSICA. "no" la apaga',
+'   efecto      flash  corte  corte-breve  parpadeo-negro  primer-plano',
+'               uno-a-uno  temblor-objeto  respirar  mural',
+'   nota        no se ve en la película, es la indicación del guion',
+'   ============================================================ */'].join('\n');
+function escribeHistoria(H) {
+  var s = JSON.stringify, clave = function (k) { return /^[a-z_$][\w$]*$/i.test(k) ? k : s(k); };
+  var valor = function (v) { if (Array.isArray(v)) return '[' + v.map(valor).join(', ') + ']'; if (v && typeof v === 'object') return '{ ' + Object.keys(v).map(function (k) { return clave(k) + ': ' + valor(v[k]); }).join(', ') + ' }'; return s(v); };
+  var tabla = function (nombre, o, nota) { return '/* ' + nota + ' */\nconst ' + nombre + ' = {\n' + Object.keys(o).map(function (k) { return '  ' + clave(k) + ': ' + valor(o[k]) + ',\n'; }).join('') + '};\n\n'; };
+  var t = CABECERA + '\n\nconst TITULO = ' + s(H.titulo) + ';\nconst PORTADA = ' + valor(H.portada) + ';\n\n';
+  t += tabla('PERSONAJES', H.personajes, 'Nombre que sale en la caja, color y dibujos que hay en la carpeta personajes');
+  t += tabla('FONDOS', H.fondos, 'Nombre que usa la historia y archivo de la carpeta fondos. «delante» se pinta por encima de los personajes');
+  t += tabla('MUSICA', H.musica, 'Carpeta musica. Todo en segundos. bucleHasta 0 es el final de la canción');
+  t += tabla('OBJETOS', H.objetos, 'Carpeta objetos');
+  t += tabla('SONIDOS', H.sonidos, 'Carpeta sonidos');
+  t += 'const ESCENAS = [\n';
+  var A = ['id', 'habla', 'piensa', 'susurro', 'texto'], B = ['fondo', 'personajes', 'objetos', 'musica', 'volumen', 'sonido', 'ambiente', 'rotulo', 'fantasma', 'grande', 'creditos', 'efecto', 'nota'];
+  H.escenas.forEach(function (e, n) {
+    t += '\n/* ---------- ESCENA ' + (n + 1) + '. ' + e.titulo.replace(/\*\//g, '') + ' ---------- */\n{ titulo: ' + s(e.titulo) + ', diapositivas: [\n';
+    e.diapositivas.forEach(function (d) {
+      var f = function (l) { return l.filter(function (k) { return d[k] !== undefined && d[k] !== '' && d[k] !== false; }).map(function (k) { return k + ': ' + valor(d[k]); }).join(', '); };
+      var a = f(A), b = f(B); t += '  { ' + a + (b ? ',\n    ' + b : '') + ' },\n';
+    });
+    t += ']},\n';
+  });
+  return t + '];\n';
+}
+
+var $ = function (id) { return document.getElementById(id); };
+function el(tipo, props) {
+  var e = document.createElement(tipo); props = props || {};
+  Object.keys(props).forEach(function (k) { if (k === 'texto') e.textContent = props[k]; else if (k === 'estilo') e.style.cssText = props[k]; else if (k in e && k !== 'list') e[k] = props[k]; else e.setAttribute(k, props[k]); });
+  [].slice.call(arguments, 2).forEach(function (h) { if (h !== null && h !== undefined) e.append(h); });
+  return e;
+}
+function lee(k) { try { return localStorage.getItem('alguna-' + k); } catch (e) { return null; } }
+function pon(k, v) { try { if (v === null) localStorage.removeItem('alguna-' + k); else localStorage.setItem('alguna-' + k, v); } catch (e) {} }
+var copia = function (o) { return JSON.parse(JSON.stringify(o)); };
+var boton = function (t, f, c) { return el('button', { type: 'button', texto: t, onclick: f, className: c || '' }); };
+
+/* ---------- Datos ---------- */
+var H = copia({ titulo: TITULO, portada: PORTADA, personajes: PERSONAJES, fondos: FONDOS, musica: MUSICA, objetos: OBJETOS, sonidos: SONIDOS, escenas: ESCENAS });
+var guardado = escribeHistoria(H), pasado = [], ultimo = JSON.stringify(H), huella = null;
+var voy = H.escenas[0].diapositivas[0].id;
+function todas() { var l = []; H.escenas.forEach(function (e, n) { e.diapositivas.forEach(function (d, k) { l.push({ d: d, e: e, n: n, k: k }); }); }); return l; }
+function donde(id) { var l = todas(); for (var i = 0; i < l.length; i++) if (l[i].d.id === id) return Object.assign({ i: i }, l[i]); return Object.assign({ i: 0 }, l[0]); }
+function estado(hasta) {
+  var e = { fondo: 'negro', personajes: [], objetos: [], musica: 'no', volumen: 100, ambiente: '' };
+  todas().slice(0, hasta + 1).forEach(function (x) {
+    var d = x.d;
+    if (d.fondo) { e.fondo = d.fondo; e.personajes = []; e.objetos = []; e.ambiente = ''; }
+    if (d.personajes) e.personajes = d.personajes;
+    if (d.objetos) e.objetos = d.objetos;
+    if (d.musica) { if (d.musica !== e.musica) e.volumen = 100; e.musica = d.musica; }
+    if (d.volumen !== undefined) e.volumen = d.volumen;
+    if (d.ambiente) e.ambiente = d.ambiente;
+  });
+  return e;
+}
+/* cada cambio se guarda como borrador en este navegador */
+var relojCambio = 0;
+function cambia(sinPrevia) {
+  clearTimeout(relojCambio); pintaEstado(true);
+  relojCambio = setTimeout(anota, 350);
+  if (!sinPrevia) manda();
+}
+function anota() {
+  clearTimeout(relojCambio);
+  var j = JSON.stringify(H); if (j === ultimo) return pintaEstado();
+  pasado.push(ultimo); if (pasado.length > 80) pasado.shift(); ultimo = j;
+  if (escribeHistoria(H) === guardado) pon('borrador', null); else pon('borrador', JSON.stringify({ datos: H, base: guardado }));
+  pintaEstado();
+}
+function pintaEstado(ya) {
+  var c = ya || escribeHistoria(H) !== guardado;
+  $('estado').textContent = c ? 'Cambios sin guardar' : 'Todo guardado'; $('estado').className = c ? 'cambia' : ''; $('deshacer').disabled = !pasado.length && !ya;
+}
+$('deshacer').onclick = function () { anota(); if (!pasado.length) return; ultimo = pasado.pop(); H = JSON.parse(ultimo); if (escribeHistoria(H) === guardado) pon('borrador', null); else pon('borrador', JSON.stringify({ datos: H, base: guardado })); pintaTodo(); };
+function avisa(t) { var z = $('aviso'); z.replaceChildren(el('span', { texto: t })); [].slice.call(arguments, 1).forEach(function (b) { z.append(b); }); z.append(boton('Cerrar aviso', function () { z.hidden = true; }, 'poco')); z.hidden = false; }
+
+/* ---------- Vista previa ---------- */
+var lista = false, relojPrevia = 0, oigo = false;
+function manda(anima) {
+  clearTimeout(relojPrevia); if (!lista) return;
+  relojPrevia = setTimeout(function () { $('previa').contentWindow.postMessage({ alguna: 've', id: voy, datos: H, anima: !!anima }, '*'); }, anima ? 0 : 60);
+}
+window.addEventListener('message', function (ev) {
+  if (ev.source !== $('previa').contentWindow || !ev.data) return;
+  if (ev.data.alguna === 'lista') { lista = true; manda(); if (oigo) suenaPrevia(true); }
+  if (ev.data.alguna === 'voy' && ev.data.id !== voy) { voy = ev.data.id; pintaLista(); pintaFicha(); }
+});
+function suenaPrevia(si) { oigo = si; $('oir').setAttribute('aria-pressed', si); $('oir').textContent = si ? 'Quitar sonido' : 'Activar sonido'; $('oir').className = si ? 'si' : ''; if (lista) $('previa').contentWindow.postMessage({ alguna: 'sonido', si: si }, '*'); }
+$('oir').onclick = function () { suenaPrevia(!oigo); };
+function irA(id, anima) { voy = id; pintaLista(); pintaFicha(); manda(anima); }
+function salta(n) { var l = todas(), i = donde(voy).i + n; if (l[i]) irA(l[i].d.id, true); }
+$('antes').onclick = function () { salta(-1); }; $('luego').onclick = function () { salta(1); }; $('otra').onclick = function () { salta(0); };
+$('ver').onclick = function () { anota(); window.open(escribeHistoria(H) === guardado ? 'index.html' : 'index.html?borrador', 'alguna-ver'); };
+
+/* ---------- Lista de diapositivas ---------- */
+function resumen(d) { return d.texto || d.nota || 'Sin texto'; }
+var plegadas = {};
+function pintaLista() {
+  var z = $('lista'), arriba = z.scrollTop, aqui = donde(voy); z.replaceChildren();
+  H.escenas.forEach(function (e, n) {
+    var ol = el('ol'), det = el('details', { open: aqui.n === n || plegadas[n] === false }, el('summary', { texto: (n + 1) + '. ' + e.titulo }), ol);
+    det.ontoggle = function () { plegadas[n] = !det.open; };
+    e.diapositivas.forEach(function (d) {
+      var b = el('button', { type: 'button', onclick: function () { irA(d.id, true); } }, el('span', { texto: d.id }), el('span', { texto: resumen(d) }));
+      if (d.id === voy) b.setAttribute('aria-current', 'true'); ol.append(el('li', {}, b));
+    });
+    z.append(det);
+  });
+  z.scrollTop = arriba; var x = z.querySelector('[aria-current]');
+  if (x) { var a = x.getBoundingClientRect(), c = z.getBoundingClientRect(); if (a.top < c.top || a.bottom > c.bottom) x.scrollIntoView({ block: 'center' }); }
+  $('guion').textContent = aqui.d.nota ? 'Guion. ' + aqui.d.nota : '';
+}
+function refrescaResumen() { var x = $('lista').querySelector('[aria-current] span:last-child'); if (x) x.textContent = resumen(donde(voy).d); }
+$('d-nueva').onclick = function () { mete({ habla: 'narradores', texto: 'Texto nuevo' }); };
+$('d-copia').onclick = function () { mete(copia(donde(voy).d)); };
+function mete(d) {
+  var x = donde(voy), base = x.d.id.replace(/[a-z]+$/, ''), ids = todas().map(function (y) { return y.d.id; }), k = 98;
+  while (ids.indexOf(base + String.fromCharCode(k)) >= 0) k++;
+  d.id = base + String.fromCharCode(k); x.e.diapositivas.splice(x.k + 1, 0, d); cambia(); irA(d.id);
+}
+function mueve(n) { var x = donde(voy), l = x.e.diapositivas; if (!l[x.k + n]) return; l.splice(x.k, 1); l.splice(x.k + n, 0, x.d); cambia(); irA(voy); }
+$('d-sube').onclick = function () { mueve(-1); }; $('d-baja').onclick = function () { mueve(1); };
+$('d-borra').onclick = function () { var x = donde(voy); if (x.e.diapositivas.length < 2) return avisa('Una escena no puede quedarse sin diapositivas.'); x.e.diapositivas.splice(x.k, 1); var s = x.e.diapositivas[x.k] || x.e.diapositivas[x.k - 1]; cambia(); irA(s.id); };
+
+/* ---------- Ficha de la diapositiva ---------- */
+function campo(t, c, clase) { return el('label', { className: 'campo ' + (clase || '') }, el('span', { texto: t }), c); }
+function elige(ops, v, f) { var s = el('select'); if (!ops.some(function (o) { return o[0] === v; })) ops = ops.concat([[v, v]]); ops.forEach(function (o) { s.append(el('option', { value: o[0], texto: o[1] })); }); s.value = v; s.onchange = function () { f(s.value); }; return s; }
+function desliza(t, v, min, max, f, paso) {
+  var o = el('output', { texto: v }), r = el('input', { type: 'range', min: min, max: max, step: paso || 1 }); r.value = v; r.setAttribute('aria-label', t);
+  r.oninput = function () { o.textContent = r.value; f(+r.value); }; return el('div', { className: 'desliza' }, el('span', { texto: t }), r, o);
+}
+function marca(t, v, f) { var c = el('input', { type: 'checkbox', checked: !!v }); c.onchange = function () { f(c.checked); }; return el('label', { className: 'marca' }, c, t); }
+function quita(d, k, v) { if (v === '' || v === undefined || v === false) delete d[k]; else d[k] = v; }
+var nombreP = function (q) { return (H.personajes[q] && H.personajes[q].nombre) || q; };
+function leeP(s) { var p = s.trim().split(/\s+/), o = { n: p[0], x: +p[1] || 0, tam: 100, sube: 0, m: [] }; p.slice(2).forEach(function (t) { var k = t.split(':'); if (k.length === 2) o[k[0]] = +k[1]; else o.m.push(t); }); return o; }
+function ponP(o) { return [o.n, o.x].concat(o.m, o.tam !== 100 ? 'tam:' + o.tam : [], o.sube ? 'sube:' + o.sube : []).join(' '); }
+var TONOS = [['', 'A todo color'], ['medio', 'Medio color'], ['gris', 'Gris'], ['silueta', 'Silueta']];
+function carasDe(q) {
+  var l = ((H.personajes[q] && H.personajes[q].caras) || []).slice();
+  todas().forEach(function (x) { (x.d.personajes || []).forEach(function (p) { var n = p.split(' ')[0]; if (n.split('-')[0] === q) { var c = n.slice(q.length + 1); if (c && l.indexOf(c) < 0) l.push(c); } }); });
+  return l.length ? l : ['normal'];
+}
+function pintaFicha() {
+  var z = $('ficha'), x = donde(voy), d = x.d, antes = x.i ? estado(x.i - 1) : estado(-1), e = estado(x.i); z.replaceChildren();
+  var bloque = function () { var b = el('div', { className: 'bloque' }); [].slice.call(arguments).forEach(function (h) { if (h) b.append(h); }); z.append(b); return b; };
+  z.append(el('h2', { texto: 'Diapositiva ' + d.id }));
+  var quienes = [['', 'Nadie']].concat(Object.keys(H.personajes).filter(function (q) { return q !== 'clase' && q !== 'companero'; }).map(function (q) { return [q, nombreP(q)]; }));
+  z.append(campo('Quién habla', elige(quienes, d.habla || '', function (v) { quita(d, 'habla', v); cambia(); })));
+  var ta = el('textarea', { value: d.texto || '' }); ta.oninput = function () { quita(d, 'texto', ta.value); refrescaResumen(); cambia(); };
+  z.append(campo('Texto', ta), el('div', { className: 'fila', estilo: 'margin-bottom:12px;gap:18px' }, marca('Es un pensamiento', d.piensa, function (v) { quita(d, 'piensa', v); cambia(); }), marca('Susurro', d.susurro, function (v) { quita(d, 'susurro', v); cambia(); })));
+
+  /* fondo */
+  var f = (d.fondo || '').split(' '), aspecto = f[1] || '';
+  var fondos = [['', 'Igual que antes (' + antes.fondo + ')'], ['negro', 'Negro']].concat(Object.keys(H.fondos).map(function (k) { return [k, k]; }));
+  var ponF = function () { quita(d, 'fondo', f[0] ? f[0] + (aspecto && f[0] !== 'negro' ? ' ' + aspecto : '') : ''); cambia(); pintaFicha(); };
+  bloque(el('h3', { texto: 'Fondo' }), el('div', { className: 'dos' }, campo('Imagen', elige(fondos, f[0], function (v) { f[0] = v; ponF(); })), campo('Aspecto', (function () { var s = elige([['', 'Normal'], ['gris', 'Gris'], ['borroso', 'Borroso']], aspecto, function (v) { aspecto = v; ponF(); }); s.disabled = !d.fondo || f[0] === 'negro'; return s; })())));
+
+  /* personajes */
+  var bp = bloque(el('h3', { texto: 'Personajes' }));
+  if (!d.personajes) {
+    bp.append(el('p', { className: 'nota', texto: e.personajes.length ? 'Siguen los de antes. ' + e.personajes.map(function (p) { return nombreP(p.split('-')[0]); }).join(', ') + '.' : 'No hay nadie en escena.' }), boton('Cambiar personajes', function () { d.personajes = e.personajes.slice(); if (!d.personajes.length) d.personajes.push('aurelio-normal 50'); cambia(); pintaFicha(); }));
+  } else {
+    d.personajes.forEach(function (s, n) {
+      var o = leeP(s), q = o.n.split('-')[0], c = el('div', { className: 'cosa' });
+      var pone = function () { d.personajes[n] = ponP(o); cambia(); };
+      var tono = ['medio', 'gris', 'silueta'].filter(function (t) { return o.m.indexOf(t) >= 0; })[0] || '', ancho = o.m.indexOf('ancho') >= 0;
+      var selQ = elige(Object.keys(H.personajes).filter(function (k) { return k !== 'narradores'; }).map(function (k) { return [k, nombreP(k)]; }), q, function (v) { o.n = v + '-' + carasDe(v)[0]; o.m = o.m.filter(function (t) { return t !== 'ancho'; }); if (v === 'clase') o.m.push('ancho'); pone(); pintaFicha(); });
+      var selC = elige(carasDe(q).map(function (k) { return [k, k]; }), o.n.slice(q.length + 1), function (v) { o.n = q + '-' + v; pone(); });
+      selQ.setAttribute('aria-label', 'Personaje'); selC.setAttribute('aria-label', 'Expresión');
+      c.append(el('div', { className: 'dos', estilo: 'margin-bottom:8px' }, selQ, selC));
+      if (!ancho) c.append(desliza('Posición', o.x, 0, 100, function (v) { o.x = v; pone(); }), desliza('Tamaño', o.tam, 30, 160, function (v) { o.tam = v; pone(); }), desliza('Altura', o.sube, -40, 60, function (v) { o.sube = v; pone(); }));
+      var t = elige(TONOS, tono, function (v) { o.m = o.m.filter(function (k) { return ['medio', 'gris', 'silueta'].indexOf(k) < 0; }); if (v) o.m.push(v); pone(); }); t.style.width = '150px'; t.setAttribute('aria-label', 'Color');
+      c.append(el('div', { className: 'fila', estilo: 'margin-top:8px' }, t, marca('Al revés', o.m.indexOf('espejo') >= 0, function (v) { o.m = o.m.filter(function (k) { return k !== 'espejo'; }); if (v) o.m.push('espejo'); pone(); }), boton('Quitar', function () { d.personajes.splice(n, 1); cambia(); pintaFicha(); }, 'poco')));
+      bp.append(c);
+    });
+    if (!d.personajes.length) bp.append(el('p', { className: 'nota', texto: 'Aquí se van todos.', estilo: 'margin-bottom:8px' }));
+    bp.append(el('div', { className: 'fila' }, boton('Añadir personaje', function () { var hay = d.personajes.map(function (p) { return p.split('-')[0]; }), q = Object.keys(H.personajes).filter(function (k) { return ['narradores', 'clase', 'companero'].indexOf(k) < 0 && hay.indexOf(k) < 0; })[0] || 'companero'; d.personajes.push(q + '-' + carasDe(q)[0] + ' 50'); cambia(); pintaFicha(); }), boton('Dejar los de antes', function () { delete d.personajes; cambia(); pintaFicha(); }, 'poco')));
+  }
+
+  /* objetos */
+  var bo = bloque(el('h3', { texto: 'Objetos' })), nomO = function (k) { return (H.objetos[k] && H.objetos[k].que) || k; };
+  if (!d.objetos) bo.append(el('p', { className: 'nota', texto: e.objetos.length ? 'Siguen los de antes. ' + e.objetos.map(function (p) { return nomO(p.split(' ')[0]); }).join(', ') + '.' : 'No hay objetos.' }), boton('Cambiar objetos', function () { d.objetos = e.objetos.slice(); if (!d.objetos.length) d.objetos.push(Object.keys(H.objetos)[0] + ' 70 48 25'); cambia(); pintaFicha(); }));
+  else {
+    d.objetos.forEach(function (s, n) {
+      var p = s.split(/\s+/), pone = function () { d.objetos[n] = p.join(' '); cambia(); }; p[2] = p[2] || 50; p[3] = p[3] || 25;
+      var so = elige(Object.keys(H.objetos).map(function (k) { return [k, nomO(k)]; }), p[0], function (v) { p[0] = v; pone(); }); so.setAttribute('aria-label', 'Objeto');
+      bo.append(el('div', { className: 'cosa' }, so, desliza('Horizontal', p[1], 0, 100, function (v) { p[1] = v; pone(); }), desliza('Vertical', p[2], 0, 100, function (v) { p[2] = v; pone(); }), desliza('Tamaño', p[3], 5, 80, function (v) { p[3] = v; pone(); }), boton('Quitar', function () { d.objetos.splice(n, 1); cambia(); pintaFicha(); }, 'poco')));
+    });
+    if (!d.objetos.length) bo.append(el('p', { className: 'nota', texto: 'Aquí se quitan todos.', estilo: 'margin-bottom:8px' }));
+    bo.append(el('div', { className: 'fila' }, boton('Añadir objeto', function () { d.objetos.push(Object.keys(H.objetos)[0] + ' 50 48 25'); cambia(); pintaFicha(); }), boton('Dejar los de antes', function () { delete d.objetos; cambia(); pintaFicha(); }, 'poco')));
+  }
+
+  /* música y sonido */
+  var pistas = [['', 'Sigue igual (' + (antes.musica === 'no' ? 'sin música' : antes.musica) + ')'], ['no', 'Se apaga']].concat(Object.keys(H.musica).map(function (k) { return [k, k]; }));
+  var sonidos = [['', 'Ninguno']].concat(Object.keys(H.sonidos).map(function (k) { return [k, k]; }));
+  var bm = bloque(el('h3', { texto: 'Música y sonido' }), campo('Música', elige(pistas, d.musica || '', function (v) { quita(d, 'musica', v); cambia(); pintaFicha(); })));
+  bm.append(marca('Cambia el volumen de la música aquí', d.volumen !== undefined, function (v) { if (v) d.volumen = e.volumen; else delete d.volumen; cambia(); pintaFicha(); }));
+  if (d.volumen !== undefined) bm.append(desliza('Volumen', d.volumen, 0, 100, function (v) { d.volumen = v; cambia(); }));
+  bm.append(el('div', { className: 'dos', estilo: 'margin-top:10px' }, campo('Sonido, suena una vez', elige(sonidos, d.sonido || '', function (v) { quita(d, 'sonido', v); cambia(); })), campo('Sonido que se repite', elige(sonidos, d.ambiente || '', function (v) { quita(d, 'ambiente', v); cambia(); }))));
+
+  /* efectos */
+  var efectos = [['', 'Ninguno'], ['flash', 'Parpadeo blanco'], ['parpadeo-negro', 'Parpadeo negro'], ['corte', 'Corte en seco, con la música'], ['corte-breve', 'La música se corta un momento'], ['primer-plano', 'Primer plano'], ['respirar', 'Se acerca un poco'], ['uno-a-uno', 'Aparecen uno a uno'], ['temblor-objeto', 'El objeto tiembla'], ['mural', 'Líneas del mural']];
+  var txt = function (k, t) { var i = el('input', { value: d[k] || '' }); i.oninput = function () { quita(d, k, i.value); cambia(); }; return campo(t, i); };
+  bloque(el('h3', { texto: 'Efectos' }), campo('Efecto', elige(efectos, d.efecto || '', function (v) { quita(d, 'efecto', v); cambia(); manda(true); })),
+    campo('Cómo sale el texto', elige([['', 'En la caja de abajo'], ['nitido', 'Grande en el centro'], ['difuminado', 'Grande y difuminado']], d.grande || '', function (v) { quita(d, 'grande', v); cambia(); })), txt('rotulo', 'Cartel de arriba'), txt('fantasma', 'Frase que aparece difuminada'), txt('nota', 'Nota del guion (no se ve en la película)'));
+}
+
+/* ---------- Música ---------- */
+var pista = null, sonando = null, picos = {}, dura = {}, cab = 0, relojCab = 0;
+var tiempo = function (s) { s = Math.max(0, s || 0); var m = Math.floor(s / 60), r = (s - m * 60).toFixed(1); return m + ':' + (r < 10 ? '0' : '') + r; };
+var red = function (v) { return Math.round(v * 100) / 100; };
+function paraTodo() { if (sonando) { sonando.para(0); sonando = null; } clearInterval(relojCab); pintaCab(); var b = $('m-para'); if (b) b.disabled = true; }
+function escucha(desde) {
+  SONIDO.abre(); if (oigo) suenaPrevia(false); paraTodo(); var m = H.musica[pista];
+  sonando = new SONIDO.Pista('musica', m, function () { paraTodo(); }); sonando.toca(1, desde); $('m-para').disabled = false;
+  relojCab = setInterval(function () { if (!sonando) return; cab = sonando.tiempo(); pintaCab(); }, 50);
+}
+function pintaCab() { var c = $('cabezal'), t = $('m-tiempo'); if (c && dura[pista]) c.style.left = Math.min(100, cab / dura[pista] * 100) + '%'; if (t) t.textContent = tiempo(cab) + ' de ' + tiempo(dura[pista]); }
+function usos(k) { var l = todas().filter(function (x) { return x.d.musica === k; }).map(function (x) { return x.d.id; }); return l; }
+function pintaPistas() {
+  var z = $('pistas'); z.replaceChildren(el('h2', { texto: 'Canciones' }));
+  Object.keys(H.musica).forEach(function (k) {
+    var u = usos(k), b = el('button', { type: 'button', onclick: function () { paraTodo(); pista = k; cab = 0; pintaPistas(); pintaPista(); } }, k, el('small', { texto: H.musica[k].archivo }), el('small', { texto: (u.length ? 'Entra en ' + u.join(', ') : 'No se usa en ninguna escena') + (H.portada.musica === k ? ' y en la portada' : '') }));
+    if (k === pista) b.setAttribute('aria-current', 'true'); z.append(b);
+  });
+  z.append(boton('Añadir canción', function () { var n = 1; while (H.musica['cancion-' + n]) n++; pista = 'cancion-' + n; H.musica[pista] = { archivo: 'nombre del archivo.mp3', volumen: 75, empieza: 0, bucleDesde: 0, bucleHasta: 0, cruce: 2, entrada: 1.5, salida: 1.6 }; cambia(true); pintaPistas(); pintaPista(); }));
+}
+function analiza(k, datos) {
+  var A = window.OfflineAudioContext || window.webkitOfflineAudioContext; if (!A) return Promise.reject();
+  return new A(1, 1, 22050).decodeAudioData(datos).then(function (b) {
+    var c = b.getChannelData(0), n = 1400, paso = Math.max(1, Math.floor(c.length / n)), p = [], mayor = .01;
+    for (var i = 0; i < n; i++) { var m = 0; for (var j = i * paso; j < (i + 1) * paso; j += 4) { var v = Math.abs(c[j] || 0); if (v > m) m = v; } p.push(m); if (m > mayor) mayor = m; }
+    picos[k] = p.map(function (v) { return v / mayor; }); dura[k] = b.duration;
+  });
+}
+function pintaPista() {
+  var z = $('pista'), k = pista, m = H.musica[k]; z.replaceChildren(); if (!m) return;
+  var archivo = el('input', { value: m.archivo, spellcheck: false }); archivo.onchange = function () { m.archivo = archivo.value.trim(); delete picos[k]; delete dura[k]; paraTodo(); cambia(true); pintaPistas(); pintaPista(); };
+  var onda = el('div', { id: 'onda' }), lienzo = el('canvas');
+  z.append(el('h2', { texto: k }), el('div', { className: 'dos' }, campo('Archivo de la carpeta musica', archivo)), onda);
+  onda.append(lienzo);
+  var mensaje = el('div', { className: 'vacia', texto: 'Cargando la canción…' }); onda.append(mensaje);
+
+  var PUNTOS = [['empieza', 'Empieza', '#ffd071', 'abajo', 'La primera vez arranca aquí.'], ['bucleDesde', 'Vuelve aquí', '#6fd8cb', 'arriba', 'Al dar la vuelta, salta a este punto.'], ['bucleHasta', 'Da la vuelta', '#ff9b82', 'arriba', 'Al llegar aquí vuelve al punto verde.']];
+  var T = function () { return dura[k] || 0; }, val = function (c) { return c === 'bucleHasta' ? (m.bucleHasta > 0 ? Math.min(m.bucleHasta, T() || m.bucleHasta) : T()) : m[c] || 0; };
+  var fija = function (c, v) {
+    v = Math.max(0, T() ? Math.min(T(), v) : v);
+    if (c === 'bucleHasta') { v = Math.max(v, (m.bucleDesde || 0) + .5); m.bucleHasta = T() && v >= T() - .05 ? 0 : red(v); }
+    else if (c === 'bucleDesde') m.bucleDesde = red(T() ? Math.min(v, val('bucleHasta') - .5) : v);
+    else m.empieza = red(T() ? Math.min(v, val('bucleHasta') - .5) : v);
+    if (sonando) sonando.cambia(m); cambia(true); dibuja();
+  };
+  var topes = {}, numeros = {};
+  function dibuja() {
+    var w = onda.clientWidth, h = onda.clientHeight, r = window.devicePixelRatio || 1, g = lienzo.getContext('2d'); if (!w) return;
+    lienzo.width = w * r; lienzo.height = h * r; g.scale(r, r);
+    if (T()) {
+      var a = val('bucleDesde') / T() * w, b = val('bucleHasta') / T() * w; g.fillStyle = '#1d3a34'; g.fillRect(a, 0, b - a, h);
+      var p = picos[k]; if (p) for (var x = 0; x < w; x += 3) { var v = p[Math.floor(x / w * p.length)] || 0, y = Math.max(2, v * h * .84), s = x / w * T(); g.fillStyle = s >= val('bucleDesde') && s <= val('bucleHasta') ? '#d9e6df' : s < val('empieza') || s > val('bucleHasta') ? '#40554f' : '#8fa59c'; g.fillRect(x, (h - y) / 2, 2, y); }
+    }
+    PUNTOS.forEach(function (q) {
+      var t = topes[q[0]], pc = T() ? val(q[0]) / T() * 100 : 0; t.style.left = pc + '%'; t.hidden = !T();
+      t.className = 'tope ' + q[3] + (pc < 8 ? ' izq' : pc > 92 ? ' der' : ''); t.setAttribute('aria-valuenow', red(val(q[0]))); t.setAttribute('aria-valuetext', tiempo(val(q[0])));
+      if (document.activeElement !== numeros[q[0]]) numeros[q[0]].value = red(val(q[0]));
+    });
+    pintaCab();
+  }
+  var enX = function (ev) { var c = onda.getBoundingClientRect(); return Math.max(0, Math.min(1, (ev.clientX - c.left) / c.width)) * T(); };
+  onda.onpointerdown = function (ev) { if (ev.target.closest('.tope') || !T()) return; cab = enX(ev); if (sonando) escucha(cab); else pintaCab(); };
+  PUNTOS.forEach(function (q) {
+    var t = topes[q[0]] = el('div', { className: 'tope', estilo: '--c:' + q[2], tabIndex: 0, role: 'slider', 'aria-label': q[1], hidden: true }, el('span', { texto: q[1] }));
+    t.onpointerdown = function (ev) { ev.preventDefault(); t.focus(); t.setPointerCapture(ev.pointerId); t.onpointermove = function (e2) { fija(q[0], enX(e2)); }; };
+    t.onpointerup = t.onpointercancel = function () { t.onpointermove = null; };
+    t.onkeydown = function (ev) { var s = ev.shiftKey ? 1 : .1, n = ev.key === 'ArrowLeft' ? -s : ev.key === 'ArrowRight' ? s : 0; if (n) { ev.preventDefault(); fija(q[0], val(q[0]) + n); } };
+    onda.append(t);
+  });
+  onda.append(el('div', { id: 'cabezal' }));
+
+  z.append(el('div', { className: 'fila' }, boton('Escuchar desde el principio', function () { escucha(); }, 'si'), boton('Escuchar desde la línea blanca', function () { escucha(cab); }), boton('Escuchar la vuelta', function () { escucha(Math.max(0, val('bucleHasta') - 4 - (+m.cruce || 0))); }), el('button', { id: 'm-para', type: 'button', texto: 'Parar', disabled: true, onclick: paraTodo }), el('span', { id: 'm-tiempo', className: 'nota' })));
+  var pu = el('div', { className: 'puntos' });
+  PUNTOS.forEach(function (q) {
+    var i = numeros[q[0]] = el('input', { type: 'number', min: 0, step: .1 }); i.setAttribute('aria-label', q[1] + ', en segundos'); i.onchange = function () { fija(q[0], +i.value || 0); i.value = red(val(q[0])); };
+    pu.append(el('div', { className: 'cosa', estilo: '--c:' + q[2] }, el('b', { texto: q[1] }), el('p', { className: 'nota', texto: q[4], estilo: 'margin:2px 0 8px' }), el('div', { className: 'fila' }, i, el('span', { className: 'nota', texto: 's' }), boton('Poner aquí', function () { fija(q[0], cab); }))));
+  });
+  z.append(pu);
+  var aj = function (t, c, max, paso, nota) { return el('div', {}, desliza(t, m[c] === undefined ? 0 : m[c], 0, max, function (v) { m[c] = v; if (sonando) sonando.cambia(m); cambia(true); }, paso), el('p', { className: 'nota', texto: nota })); };
+  z.append(el('div', { className: 'ajustes' }, aj('Volumen', 'volumen', 100, 1, 'Para igualar unas canciones con otras.'), aj('Mezcla', 'cruce', 8, .5, 'Segundos en los que el final se funde con el principio al dar la vuelta. En 0 salta de golpe.'), aj('Entrada', 'entrada', 8, .5, 'Segundos que tarda en subir al empezar.'), aj('Salida', 'salida', 8, .5, 'Segundos que tarda en apagarse al cambiar de escena.')));
+  var u = usos(k), f = el('div', { className: 'fila' }); u.forEach(function (id) { f.append(boton(id, function () { abre('escenas'); irA(id); })); });
+  z.append(el('div', { className: 'bloque' }, el('h3', { texto: 'Dónde entra' }), u.length ? f : el('p', { className: 'nota', texto: 'En ninguna escena todavía. Se elige en la pestaña Escenas, en Música y sonido.' })));
+  if (!u.length && H.portada.musica !== k) z.append(boton('Quitar esta canción de la lista', function () { delete H.musica[k]; paraTodo(); pista = Object.keys(H.musica)[0]; cambia(true); pintaPistas(); pintaPista(); }, 'poco'));
+  $('m-para').disabled = !sonando;
+
+  var sinOnda = function (t) {
+    var i = el('input', { type: 'file', accept: 'audio/*', hidden: true }); i.onchange = function () { var a = i.files[0]; if (!a) return; SONIDO.locales[m.archivo] = URL.createObjectURL(a); mensaje.textContent = 'Cargando la canción…'; a.arrayBuffer().then(function (b) { return analiza(k, b); }).then(listo, function () { sinOnda('Ese archivo no se puede leer.'); }); };
+    mensaje.replaceChildren(el('div', {}, el('p', { texto: t, estilo: 'margin-bottom:10px' }), boton('Elegir el mp3 de este ordenador', function () { i.click(); }), i));
+  };
+  var listo = function () { if (pista !== k || !onda.isConnected) return; mensaje.remove(); dibuja(); };
+  dibuja();
+  if (picos[k]) return listo();
+  var r = SONIDO.ruta('musica', m.archivo);
+  fetch(r).then(function (x) { if (!x.ok) throw 0; return x.arrayBuffer(); }).then(function (b) { return analiza(k, b); }).then(listo, function () {
+    sinOnda(location.protocol === 'file:' ? 'Con la web abierta desde una carpeta el navegador no deja dibujar la canción. Elígela aquí para verla.' : 'No encuentro musica/' + m.archivo + '. Súbelo a GitHub o elígelo aquí para probar.');
+  });
+  pintaPista.dibuja = dibuja;
+}
+window.addEventListener('resize', function () { if (!$('t-musica').hidden && pintaPista.dibuja) pintaPista.dibuja(); });
+
+/* ---------- Qué archivos existen ---------- */
+var existe = {};
+function mira(ruta) {
+  return existe[ruta] || (existe[ruta] = new Promise(function (ok) {
+    var u = ruta.split('/').map(encodeURIComponent).join('/'), a = /\.(mp3|ogg|wav|m4a)$/i.test(ruta) ? new Audio() : new Image(), t = setTimeout(function () { ok(false); }, 15000);
+    var fin = function (v) { return function () { clearTimeout(t); ok(v); }; };
+    if (a instanceof Audio) { a.preload = 'metadata'; a.onloadedmetadata = fin(true); } else a.onload = fin(true); a.onerror = fin(false); a.src = u;
+  }));
+}
+var archF = function (k) { var f = H.fondos[k]; return typeof f === 'string' ? f : f.archivo; };
+function carta(ruta, extra, sube) {
+  var v = el('div', { className: 'ver' }), c = el('div', { className: 'carta' }, v);
+  if (extra) c.append(extra);
+  mira(ruta).then(function (si) { if (si) v.style.backgroundImage = 'url("' + ruta.split('/').map(encodeURIComponent).join('/') + '")'; else { c.classList.add('falta'); v.textContent = sube || 'Falta'; } });
+  return c;
+}
+
+/* ---------- Personajes ---------- */
+function pintaPersonajes() {
+  var z = $('t-personajes'); z.replaceChildren(el('h2', { texto: 'Personajes' }), el('p', { className: 'nota', texto: 'Para añadir un dibujo, sube a la carpeta personajes un PNG sin fondo con el nombre que pone en su hueco. Sale solo en la película, sin tocar nada más.', estilo: 'max-width:75ch' }));
+  Object.keys(H.personajes).forEach(function (q) {
+    var p = H.personajes[q], b = el('div', { className: 'persona' }), n = el('input', { value: p.nombre }), c = el('input', { type: 'color', value: p.color });
+    n.setAttribute('aria-label', 'Nombre'); c.setAttribute('aria-label', 'Color del nombre');
+    n.oninput = function () { p.nombre = n.value; cambia(); }; c.oninput = function () { p.color = c.value; cambia(); };
+    b.append(el('div', { className: 'fila', estilo: 'margin-bottom:12px' }, n, q === 'clase' || q === 'companero' ? null : c));
+    if (q !== 'narradores') {
+      var r = el('div', { className: 'rejilla' });
+      carasDe(q).forEach(function (k) { r.append(carta('personajes/' + q + '-' + k + '.png', el('span', { texto: q + '-' + k + '.png', estilo: 'overflow-wrap:anywhere' }), 'Insertar personaje')); });
+      var i = el('input', { placeholder: 'nombre de la expresión' }); i.setAttribute('aria-label', 'Nueva expresión de ' + p.nombre);
+      var mas = function () { var v = i.value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ''); if (!v) return; if (p.caras.indexOf(v) < 0) p.caras.push(v); cambia(true); pintaPersonajes(); };
+      i.onkeydown = function (ev) { if (ev.key === 'Enter') mas(); };
+      b.append(r, el('div', { className: 'fila' }, i, boton('Añadir expresión', mas)));
+    }
+    z.append(b);
+  });
+}
+
+/* ---------- Fondos, objetos, sonidos y portada ---------- */
+function limpia(v) { return v.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
+function pintaArchivos() {
+  var z = $('t-archivos'); z.replaceChildren();
+  var arch = function (v, f) { var i = el('input', { value: v, spellcheck: false }); i.setAttribute('aria-label', 'Archivo'); i.onchange = function () { f(i.value.trim()); cambia(); pintaArchivos(); }; return i; };
+  var nuevo = function (t, f) { var i = el('input', { placeholder: 'nombre', estilo: 'width:200px' }); i.setAttribute('aria-label', t); return el('div', { className: 'fila', estilo: 'margin-bottom:26px' }, i, boton(t, function () { var v = limpia(i.value); if (!v) return; f(v); cambia(); pintaArchivos(); })); };
+  /* portada */
+  var ti = el('input', { value: H.titulo }); ti.oninput = function () { H.titulo = ti.value; cambia(); };
+  z.append(el('h2', { texto: 'Portada' }), el('div', { className: 'dos', estilo: 'max-width:760px' }, campo('Título', ti), campo('Fondo', elige(Object.keys(H.fondos).map(function (k) { return [k, k]; }), H.portada.fondo, function (v) { H.portada.fondo = v; cambia(); })), campo('Música', elige([['no', 'Sin música']].concat(Object.keys(H.musica).map(function (k) { return [k, k]; })), H.portada.musica, function (v) { H.portada.musica = v; cambia(); })), el('div', {}, el('span', { className: 'et', texto: 'Volumen' }), desliza('', H.portada.volumen, 0, 100, function (v) { H.portada.volumen = v; cambia(); }))));
+  /* fondos */
+  var r = el('div', { className: 'rejilla anchas' });
+  Object.keys(H.fondos).forEach(function (k) {
+    var d = el('div', {}, el('b', { texto: k }), arch(archF(k), function (v) { if (typeof H.fondos[k] === 'string') H.fondos[k] = v; else H.fondos[k].archivo = v; }));
+    if (H.fondos[k].delante) d.append(el('p', { className: 'nota', texto: 'Por delante va ' + H.fondos[k].delante }));
+    r.append(carta('fondos/' + archF(k), d, 'Falta este fondo'));
+  });
+  z.append(el('h2', { texto: 'Fondos', estilo: 'margin-top:26px' }), el('p', { className: 'nota', texto: 'El nombre de arriba es el que usa la historia. Debajo va el archivo, tal y como se llama en la carpeta fondos.', estilo: 'margin-bottom:12px' }), r, nuevo('Añadir fondo', function (v) { if (!H.fondos[v]) H.fondos[v] = v + '.jpg'; }));
+  /* objetos */
+  var o = el('div', { className: 'rejilla' });
+  Object.keys(H.objetos).forEach(function (k) { var x = H.objetos[k]; o.append(carta('objetos/' + x.archivo, el('div', {}, el('b', { texto: x.que || k }), arch(x.archivo, function (v) { x.archivo = v; })), 'Insertar objeto')); });
+  z.append(el('h2', { texto: 'Objetos' }), o, nuevo('Añadir objeto', function (v) { if (!H.objetos[v]) H.objetos[v] = { archivo: v + '.png', que: v }; }));
+  /* sonidos */
+  var s = el('div', { className: 'rejilla' });
+  Object.keys(H.sonidos).forEach(function (k) {
+    var est = el('span', { className: 'nota' }), c = el('div', { className: 'carta' }, el('b', { texto: k }), arch(H.sonidos[k], function (v) { H.sonidos[k] = v; }), est); s.append(c);
+    mira('sonidos/' + H.sonidos[k]).then(function (si) { if (si) est.replaceWith(boton('Escuchar', function () { SONIDO.abre(); paraTodo(); sonando = new SONIDO.Pista('sonidos', { archivo: H.sonidos[k], volumen: 75, repite: false }).toca(1); })); else est.textContent = 'Falta, de momento no suena'; });
+  });
+  z.append(el('h2', { texto: 'Sonidos cortos' }), s, nuevo('Añadir sonido', function (v) { if (!H.sonidos[v]) H.sonidos[v] = v + '.mp3'; }));
+}
+
+/* ---------- Lo que falta ---------- */
+function pintaFalta() {
+  var z = $('t-falta'), q = {}; z.replaceChildren(el('h2', { texto: 'Lo que falta por subir' }));
+  var usa = function (ruta, id) { (q[ruta] = q[ruta] || []); if (q[ruta].indexOf(id) < 0) q[ruta].push(id); };
+  todas().forEach(function (x) {
+    var d = x.d, f = d.fondo && d.fondo.split(' ')[0];
+    if (f && f !== 'negro') { usa('fondos/' + (H.fondos[f] ? archF(f) : f + '.jpg'), d.id); if (H.fondos[f] && H.fondos[f].delante) usa('fondos/' + H.fondos[f].delante, d.id); }
+    (d.personajes || []).forEach(function (p) { usa('personajes/' + p.split(' ')[0] + '.png', d.id); });
+    (d.objetos || []).forEach(function (p) { var k = p.split(' ')[0]; usa('objetos/' + (H.objetos[k] ? H.objetos[k].archivo : k + '.png'), d.id); });
+    if (d.efecto === 'mural') ['mural-1', 'mural-2'].forEach(function (k) { if (H.objetos[k]) usa('objetos/' + H.objetos[k].archivo, d.id); });
+    if (d.musica && H.musica[d.musica]) usa('musica/' + H.musica[d.musica].archivo, d.id);
+    [d.sonido, d.ambiente].forEach(function (k) { if (k) usa('sonidos/' + (H.sonidos[k] || k + '.mp3'), d.id); });
+  });
+  var espera = el('p', { className: 'nota', texto: 'Mirando los archivos…' }); z.append(espera);
+  Promise.all(Object.keys(q).map(function (r) { return mira(r).then(function (si) { return si ? null : r; }); })).then(function (l) {
+    l = l.filter(Boolean); if (!espera.isConnected) return; espera.remove();
+    if (!l.length) return z.append(el('p', { texto: 'No falta nada. Está todo subido.' }));
+    [['personajes', 'Personajes', 'Mientras no estén sale «Insertar personaje» en su sitio, o la otra expresión si hay alguna.'], ['objetos', 'Objetos', 'Mientras no estén sale «Insertar objeto».'], ['fondos', 'Fondos', ''], ['musica', 'Música', ''], ['sonidos', 'Sonidos cortos', 'Son opcionales. Si falta uno no se oye nada y ya está.']].forEach(function (g) {
+      var m = l.filter(function (r) { return r.indexOf(g[0] + '/') === 0; }); if (!m.length) return;
+      var u = el('ul', { className: 'falta-l' }); m.forEach(function (r) { u.append(el('li', {}, el('code', { texto: r }), el('span', { className: 'nota', texto: 'Sale en ' + q[r].slice(0, 8).join(', ') + (q[r].length > 8 ? ' y ' + (q[r].length - 8) + ' más' : '') }))); });
+      z.append(el('h3', { texto: g[1] + ' (' + m.length + ')', estilo: 'margin-top:22px' }), g[2] ? el('p', { className: 'nota', texto: g[2], estilo: 'margin-bottom:8px' }) : '', u);
+    });
+  });
+}
+
+/* ---------- Pestañas ---------- */
+function abre(t) {
+  document.querySelectorAll('#pestanas button').forEach(function (b) { b.setAttribute('aria-selected', b.dataset.t === t); $('t-' + b.dataset.t).hidden = b.dataset.t !== t; });
+  if (t !== 'musica') paraTodo(); if (t !== 'escenas' && oigo) suenaPrevia(false);
+  if (t === 'escenas') { pintaLista(); pintaFicha(); manda(); }
+  if (t === 'musica') { if (!H.musica[pista]) pista = Object.keys(H.musica)[0]; pintaPistas(); pintaPista(); }
+  if (t === 'personajes') pintaPersonajes(); if (t === 'archivos') pintaArchivos(); if (t === 'falta') pintaFalta();
+}
+document.querySelectorAll('#pestanas button').forEach(function (b) { b.onclick = function () { abre(b.dataset.t); }; });
+function pintaTodo() { pintaEstado(); if (!todas().some(function (x) { return x.d.id === voy; })) voy = todas()[0].d.id; var t = document.querySelector('#pestanas [aria-selected=true]'); abre(t ? t.dataset.t : 'escenas'); }
+
+/* ---------- Guardar ---------- */
+function dice(t, c) { $('g-dice').textContent = t; $('g-dice').className = c || ''; }
+var clave = lee('clave') || '';
+$('g-repo').value = lee('repo') || 'Molaman2002/alguna_pregunta'; $('g-rama').value = lee('rama') || 'main'; $('g-clave').value = clave; $('g-recuerda').checked = !!clave; $('g-como').open = !clave;
+$('guardar').onclick = function () { anota(); dice(''); $('g-encima').hidden = true; $('g').showModal(); };
+$('g-cierra').onclick = function () { $('g').close(); };
+$('g-baja').onclick = function () { var a = el('a', { href: URL.createObjectURL(new Blob([escribeHistoria(H)], { type: 'text/javascript' })), download: 'historia.js' }); document.body.append(a); a.click(); a.remove(); };
+function api(metodo, cuerpo) {
+  var u = 'https://api.github.com/repos/' + $('g-repo').value.trim().split('/').map(encodeURIComponent).join('/') + '/contents/historia.js', o = { method: metodo, cache: 'no-store', headers: { Authorization: 'Bearer ' + $('g-clave').value.trim(), Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' } };
+  if (cuerpo) o.body = JSON.stringify(cuerpo); else u += '?ref=' + encodeURIComponent($('g-rama').value.trim());
+  return fetch(u, o).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) { var e = new Error(j.message || ''); e.n = r.status; throw e; } return j; }); });
+}
+function deB64(s) { var b = atob(s.replace(/\s/g, '')), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return new TextDecoder().decode(a); }
+function aB64(t) { var a = new TextEncoder().encode(t), s = ''; for (var i = 0; i < a.length; i += 8192) s += String.fromCharCode.apply(null, a.subarray(i, i + 8192)); return btoa(s); }
+function abreTexto(t) { return copia(new Function(t + ';return{titulo:TITULO,portada:PORTADA,personajes:PERSONAJES,fondos:FONDOS,musica:MUSICA,objetos:OBJETOS,sonidos:SONIDOS,escenas:ESCENAS}')()); }
+function porque(e) { return e.n === 401 ? 'GitHub no reconoce la clave. Puede que haya caducado o que falte un trozo.' : e.n === 403 ? 'La clave no tiene permiso para escribir. Revisa que Contents esté en Read and write.' : e.n === 404 ? 'GitHub no encuentra ese repositorio con esta clave. Revisa el nombre y que lo hayas marcado al crearla.' : e.n ? 'GitHub ha respondido con el error ' + e.n + '. ' + e.message : 'No se ha podido hablar con GitHub. Revisa la conexión.'; }
+function sube(encima) {
+  if (!$('g-clave').value.trim()) { $('g-como').open = true; return dice('Falta la clave.', 'mal'); }
+  var t = escribeHistoria(H); dice('Guardando…'); $('g-sube').disabled = true; $('g-encima').hidden = true;
+  api('GET').then(function (j) { return { sha: j.sha, texto: deB64(j.content || '') }; }, function (e) { if (e.n === 404) return { nuevo: true }; throw e; }).then(function (r) {
+    /* si alguien lo ha cambiado mientras tanto, pregunta antes de pisarlo */
+    var igual = r.nuevo || r.sha === huella; if (!igual) { try { igual = escribeHistoria(abreTexto(r.texto)) === guardado; } catch (e) { igual = r.texto.indexOf('const PERSONAJES') < 0; } }
+    if (!igual && !encima) { $('g-encima').hidden = false; var e = new Error(); e.otro = true; throw e; }
+    var c = { message: 'Cambios desde el administrador', content: aB64(t), branch: $('g-rama').value.trim() }; if (r.sha) c.sha = r.sha; return api('PUT', c);
+  }).then(function (j) {
+    huella = j.content && j.content.sha; guardado = t; pon('borrador', null); pon('repo', $('g-repo').value.trim()); pon('rama', $('g-rama').value.trim()); pon('clave', $('g-recuerda').checked ? $('g-clave').value.trim() : null);
+    $('aviso').hidden = true; pintaEstado(); dice('Guardado en GitHub. En la web se ve en un par de minutos.', 'bien');
+  }).catch(function (e) { dice(e.otro ? 'Otra persona ha guardado cambios después de que abrieras esta página. Si guardas lo tuyo encima, los suyos se pierden. También puedes descargar lo tuyo y recargar.' : porque(e), 'mal'); }).then(function () { $('g-sube').disabled = false; });
+}
+$('g-sube').onclick = function () { sube(false); }; $('g-encima').onclick = function () { sube(true); };
+window.addEventListener('beforeunload', function () { anota(); });
+
+/* ---------- Arranque ---------- */
+function borrador() {
+  var b = null; try { b = JSON.parse(lee('borrador')); } catch (e) {}
+  if (!b || !b.datos) return; var publicado = H; H = b.datos; ultimo = JSON.stringify(H);
+  var tira = boton('Descartar mis cambios', function () { H = publicado; ultimo = JSON.stringify(H); pasado = []; pon('borrador', null); $('aviso').hidden = true; pintaTodo(); });
+  avisa(b.base === guardado ? 'Sigues con los cambios que dejaste sin guardar.' : 'Tienes cambios sin guardar, y la historia publicada ha cambiado desde entonces. Si guardas, se queda la tuya.', tira);
+}
+function empieza() { borrador(); ultimo = JSON.stringify(H); abre('escenas'); pintaEstado(); }
+/* ---------- Código de entrada ---------- */
+function cuenta(t) { var n = 5381; for (var i = 0; i < t.length; i++) n = (Math.imul(n, 33) ^ t.charCodeAt(i)) >>> 0; return n; }
+function entra() {
+  $('puerta').remove(); document.body.classList.remove('cerrado');
+  if (clave) api('GET').then(function (j) { H = abreTexto(deB64(j.content)); guardado = escribeHistoria(H); huella = j.sha; }).catch(function () {}).then(empieza); else empieza();
+}
+var pase = 0; try { pase = +sessionStorage.getItem('alguna-pase'); } catch (e) {}
+if (pase === 110054325) entra();
+else $('puerta').querySelector('form').onsubmit = function (ev) {
+  ev.preventDefault(); var n = cuenta($('codigo').value.trim());
+  if (n !== 110054325) { $('p-mal').textContent = 'Ese código no es. Prueba otra vez.'; $('codigo').select(); return; }
+  try { sessionStorage.setItem('alguna-pase', n); } catch (e) {} entra();
+};
+window.ADMIN = { H: function () { return H; }, texto: function () { return escribeHistoria(H); } };
+})();
+</script>
+</body>
+</html>
