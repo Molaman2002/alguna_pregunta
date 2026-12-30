@@ -63,7 +63,7 @@ const MUSICA = {
   quimica: { archivo: "Clase de química.mp3", volumen: 75, empieza: 0, bucleDesde: 0, bucleHasta: 0, cruce: 2, entrada: 1.5, salida: 1.6 },
   plastica: { archivo: "Clase de plástica.mp3", volumen: 75, empieza: 0, bucleDesde: 0, bucleHasta: 0, cruce: 2, entrada: 1.5, salida: 1.6 },
   cafeteria: { archivo: "Cafetería.mp3", volumen: 75, empieza: 0, bucleDesde: 0, bucleHasta: 0, cruce: 2, entrada: 1.5, salida: 1.6 },
-  claustro: { archivo: "Claustro parte 1.mp3", volumen: 75, empieza: 0, bucleDesde: 0, bucleHasta: 0, cruce: 2, entrada: 1.5, salida: 1.6 },
+  claustro: { archivo: "Claustro parte 1.mp3", volumen: 75, empieza: 2.6, bucleDesde: 2.6, bucleHasta: 0, cruce: 2, entrada: 1.5, salida: 1.6 },
   reflexion: { archivo: "Claustro parte 2.mp3", volumen: 75, empieza: 0, bucleDesde: 0, bucleHasta: 0, cruce: 2, entrada: 3, salida: 1.6 },
 };
 
