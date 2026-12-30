@@ -484,13 +484,14 @@ function ve(n, quieto) {
   if (centro) {
     g.replaceChildren();
     if (d.creditos) g.appendChild(nodo('', H.titulo, 'b'));
-    String(d.texto || '').split('\n').forEach(function (l) { g.appendChild(nodo('', l, 'span')); });
+    String(d.texto || '').split('\n').forEach(function (l) { g.appendChild(nodo(d.creditos && /^fin$/i.test(l.trim()) ? 'fin' : '', l, 'span')); });
     void g.offsetWidth; g.className = 'on ' + (d.creditos ? 'creditos' : d.grande);
   }
 
-  /* el bocadillo sale siempre. Si nadie habla va vacío, solo con la flecha */
+  /* el bocadillo sale siempre. Si nadie habla va vacío, solo con la flecha.
+     En la pregunta final y en los créditos queda la flecha sola, sin bocadillo */
   var c = $('caja'), hay = d.texto && !centro;
-  c.className = (hay ? '' : 'vacia') + (d.piensa ? ' piensa' : '') + (d.susurro ? ' susurro' : '');
+  c.className = (hay ? '' : d.creditos || d.grande === 'nitido' ? 'sola' : 'vacia') + (d.piensa ? ' piensa' : '') + (d.susurro ? ' susurro' : '');
   if (hay) {
     var q = H.personajes[d.habla] || { nombre: d.habla || '', color: '#fff' };
     $('quien').hidden = !q.nombre;

@@ -67,7 +67,8 @@ button:focus-visible{outline:3px solid #ffd071;outline-offset:3px}
 #grande{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:0 9%;font:6.6cqw/1.2 Tiza,serif;text-wrap:balance;opacity:0;transition:opacity 1s;pointer-events:none;text-shadow:0 0 1.6cqw rgba(0,0,0,.8)}
 #grande.on{opacity:1}
 #grande.difuminado{filter:blur(1.6px);background:rgba(8,14,18,.45)}
-#grande.creditos{font-size:3.4cqw;gap:3cqw}
+#grande.creditos{font-size:2.5cqw;line-height:1.25;gap:2cqw;padding:0 12% 7%}
+#grande.creditos .fin{font-size:6cqw;line-height:1;margin-top:1.4cqw}
 #grande.creditos b{font-weight:400;font-size:7.4cqw}
 #rotulo.on{opacity:1}
 #velo{background:#000;opacity:0;pointer-events:none}
@@ -82,6 +83,8 @@ button:focus-visible{outline:3px solid #ffd071;outline-offset:3px}
 #quien span{color:var(--c,#fff)}
 #quien{background:#0f2320;box-shadow:0 0 0 3px var(--madera)}
 #texto{max-width:62ch;text-wrap:pretty}
+#caja.sola{background:none;border-color:transparent;box-shadow:none}
+#caja.sola #sigue{right:50%;margin-right:-.6em;width:1.2em;height:1.2em;border-color:#fff;border-width:0 5px 5px 0}
 #caja.piensa #texto{font-style:italic;color:#d5e2dc}
 #caja.susurro #texto{font-size:.78em;color:#d5e2dc}
 #texto i{font-style:inherit;opacity:0}

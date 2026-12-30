@@ -408,7 +408,7 @@ const ESCENAS = [
     fondo: "negro", nota: "La imagen se funde a negro." },
   { id: "9.30", texto: "¿Cómo sabes que están?",
     grande: "nitido", nota: "La pregunta sola en el centro de la pantalla, sobre negro." },
-  { id: "9.31", texto: "Una historia de Virginia, Daniela, Molaye, Jorge y Kevin.",
+  { id: "9.31", texto: "Una historia de Virginia, Daniela, Molaye, Jorge y Kevin.\nAprendizaje y desarrollo de la personalidad\nMáster en Formación del Profesorado de Educación Secundaria Obligatoria, Bachillerato, Formación Profesional y Enseñanza de Idiomas\nFin",
     creditos: true, nota: "Pantalla de créditos. La música suena hasta el final y se vuelve a la portada." },
 ]},
 ];
