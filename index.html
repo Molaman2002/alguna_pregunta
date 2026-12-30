@@ -6,7 +6,8 @@
 <meta name="claude:search" content="Novela visual en español sobre Aurelio, profesor de Historia de un instituto de Tenerife que pregunta siempre lo mismo y nunca espera la respuesta. Nueve escenas que se pasan como una película, con personajes, fondos, objetos y sonido.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0d1716">
-<link rel="stylesheet" href="estilo.css">
+<script>/* pide siempre la última versión, para que el navegador no enseñe una vieja */
+var V = '?v=' + Date.now(); document.write('<link rel="stylesheet" href="estilo.css' + V + '">');</script>
 </head>
 <body>
 <main id="app">
@@ -92,7 +93,6 @@ window.addEventListener('error', function (e) {
     '. Suele faltar una coma o unas comillas. (' + e.message + ')';
 });
 </script>
-<script src="historia.js"></script>
-<script src="motor.js"></script>
+<script>['historia.js', 'motor.js'].forEach(function (f) { document.write('<script src="' + f + V + '"><\/script>'); });</script>
 </body>
 </html>

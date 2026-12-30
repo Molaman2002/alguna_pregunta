@@ -450,7 +450,7 @@ function termina() {
 }
 function programaAuto() {
   clearTimeout(relojAuto);
-  if (!auto || !jugando || !$('menu').hidden) return;
+  if (!auto || !jugando || actual < 0 || !$('menu').hidden) return;
   var d = D[actual]; relojAuto = espera(d.texto ? 1300 + d.texto.length * 42 : 3200, function () { ve(actual + 1); });
 }
 

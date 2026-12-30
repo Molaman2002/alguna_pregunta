@@ -195,8 +195,7 @@ dialog ol{padding-left:20px;margin:8px 0 14px;color:var(--suave);font-size:14px}
   <div class="fila" style="justify-content:flex-end"><button id="g-cierra" type="button">Cerrar</button></div>
 </dialog>
 <script>window.SOLO_SONIDO = true;</script>
-<script src="historia.js"></script>
-<script src="motor.js"></script>
+<script>['historia.js', 'motor.js'].forEach(function (f) { document.write('<script src="' + f + '?v=' + Date.now() + '"><\/script>'); });</script>
 <script>
 (function () {
 'use strict';
