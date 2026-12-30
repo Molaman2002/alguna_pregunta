@@ -59,7 +59,7 @@ const FONDOS = {
 const MUSICA = {
   tema: { archivo: "Aurelio theme.mp3", volumen: 75, empieza: 0, bucleDesde: 0, bucleHasta: 0, cruce: 2, entrada: 1.5, salida: 1.6 },
   casa: { archivo: "Aurelio`s Home.mp3", volumen: 75, empieza: 0, bucleDesde: 0, bucleHasta: 0, cruce: 2, entrada: 1.5, salida: 1.6 },
-  quimica: { archivo: "Clase de química.mp3", volumen: 50, empieza: 0, bucleDesde: 0, bucleHasta: 0, cruce: 2, entrada: 1.5, salida: 1.6 },
+  quimica: { archivo: "Clase de química.mp3", volumen: 75, empieza: 0, bucleDesde: 0, bucleHasta: 0, cruce: 2, entrada: 1.5, salida: 1.6 },
   plastica: { archivo: "Clase de plástica.mp3", volumen: 75, empieza: 0, bucleDesde: 0, bucleHasta: 0, cruce: 2, entrada: 1.5, salida: 1.6 },
   cafeteria: { archivo: "Cafetería.mp3", volumen: 75, empieza: 0, bucleDesde: 0, bucleHasta: 0, cruce: 2, entrada: 1.5, salida: 1.6 },
   claustro: { archivo: "Claustro parte 1.mp3", volumen: 75, empieza: 0, bucleDesde: 0, bucleHasta: 0, cruce: 2, entrada: 1.5, salida: 1.6 },
