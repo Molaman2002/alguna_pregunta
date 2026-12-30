@@ -93,6 +93,53 @@ function Pista(carpeta, def, alFallar) {
 return { Pista: Pista, abre: abre, ruta: ruta, locales: locales, enciende: function (s) { encendido = s; vivas.forEach(function (p) { p.aplica(); }); } };
 })();
 
+/* ============ ESCRIBE historia.js. Lo usan los dos administradores ============ */
+var CABECERA = [
+'/* ============================================================',
+'   HISTORIA. Todo lo que pasa en ¿Alguna pregunta?',
+'   Lo normal es cambiarlo desde admin.html, que escribe este archivo solo.',
+'   También se puede tocar a mano. Cada diapositiva va entre llaves { } y acaba en coma.',
+'   Solo se escribe lo que CAMBIA. Si cambia el fondo se van los personajes',
+'   y objetos, salvo los que se escriban en esa misma diapositiva.',
+'',
+'   personajes  "nayra-mano 47 gris"   dibujo, posición de 0 a 100 y detalles',
+'               detalles   gris  medio  silueta  espejo  ancho  tam:70  sube:10',
+'   objetos     "cafetera 68 50 24"    objeto, horizontal, vertical y tamaño',
+'   fondo       "aula"   "aula gris"   "sala-profesores borroso"   "negro"',
+'   musica      un nombre de la lista MUSICA. "no" la apaga',
+'   efecto      flash  corte  corte-breve  parpadeo-negro  primer-plano',
+'               uno-a-uno  temblor-objeto  respirar  mural',
+'   nota        no se ve en la película, es la indicación del guion',
+'   ============================================================ */'].join('\n');
+function escribeHistoria(H) {
+  var s = JSON.stringify, clave = function (k) { return /^[a-z_$][\w$]*$/i.test(k) ? k : s(k); };
+  var valor = function (v) { if (Array.isArray(v)) return '[' + v.map(valor).join(', ') + ']'; if (v && typeof v === 'object') return '{ ' + Object.keys(v).map(function (k) { return clave(k) + ': ' + valor(v[k]); }).join(', ') + ' }'; return s(v); };
+  var tabla = function (nombre, o, nota) { return '/* ' + nota + ' */\nconst ' + nombre + ' = {\n' + Object.keys(o).map(function (k) { return '  ' + clave(k) + ': ' + valor(o[k]) + ',\n'; }).join('') + '};\n\n'; };
+  var t = CABECERA + '\n\nconst TITULO = ' + s(H.titulo) + ';\nconst PORTADA = ' + valor(H.portada) + ';\n\n';
+  t += tabla('PERSONAJES', H.personajes, 'Nombre que sale en la caja, color y dibujos que hay en la carpeta personajes');
+  t += tabla('FONDOS', H.fondos, 'Nombre que usa la historia y archivo de la carpeta fondos. La que pone delante se pinta por encima de los personajes');
+  t += tabla('MUSICA', H.musica, 'Carpeta musica. Todo en segundos. bucleHasta 0 es el final de la canción');
+  t += tabla('OBJETOS', H.objetos, 'Carpeta objetos');
+  t += tabla('SONIDOS', H.sonidos, 'Carpeta sonidos');
+  t += 'const ESCENAS = [\n';
+  var A = ['id', 'habla', 'piensa', 'susurro', 'texto'], B = ['fondo', 'personajes', 'objetos', 'musica', 'volumen', 'sonido', 'ambiente', 'rotulo', 'fantasma', 'grande', 'creditos', 'efecto', 'nota'];
+  H.escenas.forEach(function (e, n) {
+    t += '\n/* ---------- ESCENA ' + (n + 1) + '. ' + e.titulo.replace(/\*\//g, '') + ' ---------- */\n{ titulo: ' + s(e.titulo) + ', diapositivas: [\n';
+    e.diapositivas.forEach(function (d) {
+      var f = function (l) { return l.filter(function (k) { return d[k] !== undefined && d[k] !== '' && d[k] !== false; }).map(function (k) { return k + ': ' + valor(d[k]); }).join(', '); };
+      var a = f(A), b = f(B); t += '  { ' + a + (b ? ',\n    ' + b : '') + ' },\n';
+    });
+    t += ']},\n';
+  });
+  return t + '];\n';
+}
+
+/* Lo recién guardado tarda un poco en publicarse. Mientras tanto, este navegador usa lo guardado */
+function ultimaGuardada(H) {
+  try { var u = JSON.parse(localStorage.getItem('alguna-guardado')); if (u) { if (u.base === escribeHistoria(H)) return u.datos; localStorage.removeItem('alguna-guardado'); } } catch (e) {}
+  return H;
+}
+
 /* ============ LA PELÍCULA ============ */
 if (!window.SOLO_SONIDO) (function () {
 'use strict';
@@ -103,7 +150,11 @@ function guarda(k, v) { try { localStorage.setItem('alguna-' + k, v); } catch (e
 function lee(k) { try { return localStorage.getItem('alguna-' + k); } catch (e) { return null; } }
 
 var H = { titulo: TITULO, portada: PORTADA, personajes: PERSONAJES, fondos: FONDOS, musica: MUSICA, sonidos: SONIDOS, objetos: OBJETOS, escenas: ESCENAS };
-if (BORRADOR) { try { H = JSON.parse(lee('borrador')).datos || H; } catch (e) {} }
+if (!PREVIA) H = ultimaGuardada(H);
+var publicado = JSON.stringify(H), PASE = 110054325, pase = false;
+H = JSON.parse(publicado);
+try { pase = !PREVIA && +sessionStorage.getItem('alguna-pase') === PASE; } catch (e) {}
+if (BORRADOR || pase) { try { H = JSON.parse(lee('borrador')).datos || H; } catch (e) {} }
 var D = [];
 function ordena() { D = []; H.escenas.forEach(function (e, n) { e.diapositivas.forEach(function (d, k) { D.push(Object.assign({ esc: n, primera: k === 0 }, d)); }); }); }
 ordena();
@@ -135,7 +186,7 @@ function huecoPersonaje(nombre) {
 }
 function huecoCosa(que, nombre) { var c = nodo('hueco-o'); c.append(nodo('', 'Insertar ' + que, 'small'), nodo('', nombre, 'b')); return c; }
 
-/* ---------- Estado. Suma los cambios desde el principio, así «Atrás» siempre acierta ---------- */
+/* ---------- Estado. Suma los cambios desde el principio, así Atrás siempre acierta ---------- */
 function estado(hasta) {
   var e = { fondo: 'negro', personajes: [], objetos: [], musica: 'no', volumen: 100, ambiente: '' };
   for (var i = 0; i <= hasta; i++) {
@@ -322,16 +373,20 @@ function ve(n, quieto) {
     void g.offsetWidth; g.className = 'on ' + (d.creditos ? 'creditos' : d.grande);
   }
 
+  /* el bocadillo sale siempre. Si nadie habla va vacío, solo con la flecha */
   var c = $('caja'), hay = d.texto && !centro;
-  c.className = (hay ? '' : 'fuera') + (d.piensa ? ' piensa' : '') + (d.susurro ? ' susurro' : '');
+  c.className = (hay ? '' : 'vacia') + (d.piensa ? ' piensa' : '') + (d.susurro ? ' susurro' : '');
   if (hay) {
     var q = H.personajes[d.habla] || { nombre: d.habla || '', color: '#fff' };
     $('quien').hidden = !q.nombre;
     var s = nodo('', q.nombre, 'span'); s.style.setProperty('--c', q.color); $('quien').replaceChildren(s);
     escribe(d.texto, atras);
-  } else { clearInterval(relojTexto); completo = true; programaAuto(); }
+  } else {
+    clearInterval(relojTexto); completo = true; $('quien').hidden = true; $('texto').textContent = ''; programaAuto();
+    espera(atras ? 0 : 650, function () { if (actual === n) c.classList.add('lista'); });
+  }
   $('b-atras').style.visibility = n ? '' : 'hidden';
-  adelanta(n);
+  adelanta(n); pintaMando();
   if (PREVIA && !quieto) parent.postMessage({ alguna: 'voy', id: d.id }, '*');
 }
 function sigue() {
@@ -354,7 +409,7 @@ function adelanta(n) {
 function portada() {
   jugando = false; clearTimeout(relojAuto); clearInterval(relojTexto); suena(''); ponAmbiente(''); ponMusica(H.portada.musica || 'no', H.portada.volumen === undefined ? 90 : H.portada.volumen);
   var v = lee('voy'), hay = D.some(function (d, i) { return i > 0 && d.id === v; }) && v !== D[D.length - 1].id;
-  $('b-seguir').hidden = !hay; $('portada').classList.remove('fuera'); $('menu').hidden = true;
+  cierraMando(); $('b-seguir').hidden = !hay; $('portada').classList.remove('fuera'); $('menu').hidden = true;
 }
 function pintaPortada() {
   $('p-titulo').textContent = H.titulo;
@@ -395,12 +450,130 @@ $('m-pantalla').onclick = function () {
   if (r) r.catch(function () {});
 };
 document.addEventListener('keydown', function (ev) {
+  if (!$('codigo').hidden || !$('todo').hidden || ev.target.tagName === 'INPUT' || ev.target.tagName === 'SELECT') { if (ev.key === 'Escape') $('codigo').hidden = true; return; }
   if (ev.key === 'Escape') { if (!$('menu').hidden) cierraMenu(); else if (jugando) abreMenu(); return; }
   if (!jugando || !$('menu').hidden) return;
   if (ev.key === 'ArrowRight' || ((ev.key === ' ' || ev.key === 'Enter') && ev.target.tagName !== 'BUTTON')) { ev.preventDefault(); if (!ev.repeat) sigue(); }
   if (ev.key === 'ArrowLeft') ve(actual - 1);
 });
-if (BORRADOR) { var av = nodo('', 'Borrador, solo lo ves tú'); av.id = 'aviso'; document.body.appendChild(av); }
+function cambiada() { return escribeHistoria(H) !== escribeHistoria(JSON.parse(publicado)); }
+function pintaAviso() {
+  var av = $('aviso'), si = (BORRADOR || pase) && !PREVIA && cambiada();
+  if (!av) { av = nodo(''); av.id = 'aviso'; document.body.appendChild(av); }
+  av.textContent = 'Cambios sin guardar, solo los ves tú'; av.hidden = !si;
+}
+
+/* ---------- Administrador dentro de la película ---------- */
+var cancion = 'no', numeros = {}, topes = {}, relojMando = 0;
+var red = function (v) { return Math.round(v * 100) / 100; };
+var reloj = function (s) { s = Math.max(0, s || 0); var q = Math.floor(s / 60), r = (s - q * 60).toFixed(1); return q + ':' + (r < 10 ? '0' : '') + r; };
+var PUNTOS = [['empieza', 'Empieza', '#ffd071', 'La primera vez arranca aquí'], ['bucleDesde', 'Vuelve aquí', '#6fd8cb', 'El bucle salta a este punto'], ['bucleHasta', 'Da la vuelta', '#ff9b82', 'Al llegar aquí vuelve al verde']];
+var AJUSTES = [['volumen', 'Volumen', 100, 1], ['cruce', 'Mezcla al dar la vuelta', 8, .1], ['entrada', 'Entrada suave', 8, .1], ['salida', 'Salida suave', 8, .1]];
+/* suma de comprobación del código, para no dejarlo escrito aquí */
+function cuenta(t) { var n = 5381; for (var i = 0; i < t.length; i++) n = (Math.imul(n, 33) ^ t.charCodeAt(i)) >>> 0; return n; }
+function pideAdmin() {
+  cierraMenu(); clearTimeout(relojAuto);
+  if (pase) return abreMando();
+  $('codigo').hidden = false; $('c-mal').textContent = ''; $('c-num').value = ''; $('c-num').focus();
+}
+$('codigo').querySelector('form').onsubmit = function (ev) {
+  ev.preventDefault();
+  if (cuenta($('c-num').value.trim()) !== PASE) { $('c-mal').textContent = 'Ese código no es. Prueba otra vez.'; $('c-num').select(); return; }
+  pase = true; try { sessionStorage.setItem('alguna-pase', PASE); } catch (e) {}
+  $('codigo').hidden = true; $('b-admin').hidden = false;
+  try { var b = JSON.parse(lee('borrador')); if (b && b.datos) pasaDatos(b.datos); } catch (e) {}
+  abreMando();
+};
+$('c-no').onclick = function () { $('codigo').hidden = true; if (jugando && completo) programaAuto(); };
+$('m-admin').onclick = $('b-admin').onclick = pideAdmin; $('b-admin').hidden = !pase;
+
+function apunta() {
+  if (cambiada()) guarda('borrador', JSON.stringify({ datos: H, base: escribeHistoria(JSON.parse(publicado)) }));
+  else try { localStorage.removeItem('alguna-borrador'); } catch (e) {}
+  pintaAviso();
+}
+/* cambia toda la historia y repinta la diapositiva en la que estamos */
+function pasaDatos(datos) {
+  var id = D[actual] && D[actual].id; H = datos; ordena(); pintaPortada(); pintaEscenas(); pintaAviso();
+  if (actual < 0) return;
+  fondoAhora = null; ponObjetos([], {});
+  if (jugando) ve(Math.max(0, busca(id)), true); else actual = Math.max(0, busca(id));
+}
+function suenaCancion(desde) {
+  if (!H.musica[cancion]) return;
+  SONIDO.abre(); abierto = true; if (pista) { pista.alParar = null; pista.para(0); }
+  nombrePista = cancion; pista = new SONIDO.Pista('musica', H.musica[cancion], function () { $('d-tiempo').textContent = 'No encuentro este mp3'; }).toca(1, desde);
+}
+function durada() { return pista && nombrePista === cancion ? pista.dura() : 0; }
+function valor(k) { var q = H.musica[cancion], T = durada(); return k === 'bucleHasta' ? (q.bucleHasta > 0 ? q.bucleHasta : T) : q[k] || 0; }
+function fija(k, v) {
+  var q = H.musica[cancion], T = durada(); v = Math.max(0, T ? Math.min(T, v) : v);
+  if (k === 'bucleHasta') { v = Math.max(v, (q.bucleDesde || 0) + .5); q.bucleHasta = T && v >= T - .05 ? 0 : red(v); }
+  else q[k] = red(valor('bucleHasta') ? Math.max(0, Math.min(v, valor('bucleHasta') - .5)) : v);
+  if (pista && nombrePista === cancion) pista.cambia(q);
+  apunta(); pintaPuntos();
+}
+function pintaPuntos() {
+  if ($('mando').hidden || !H.musica[cancion]) return;
+  var T = durada(), t = pista && nombrePista === cancion ? pista.tiempo() : 0;
+  PUNTOS.forEach(function (q) {
+    if (document.activeElement !== numeros[q[0]]) numeros[q[0]].value = valor(q[0]) || !T ? red(valor(q[0])) : 0;
+    topes[q[0]].hidden = !T; if (T) topes[q[0]].style.left = valor(q[0]) / T * 100 + '%';
+  });
+  $('d-zona').style.left = (T ? valor('bucleDesde') / T * 100 : 0) + '%'; $('d-zona').style.right = (T ? 100 - valor('bucleHasta') / T * 100 : 0) + '%';
+  $('d-aguja').hidden = !T; if (T) { $('d-aguja').style.left = t / T * 100 + '%'; $('d-tiempo').textContent = reloj(t) + ' de ' + reloj(T); }
+}
+/* se llama en cada diapositiva para seguir a la canción que suena */
+function pintaMando() {
+  if ($('mando').hidden) return;
+  if (nombrePista !== 'no' && H.musica[nombrePista]) cancion = nombrePista;
+  if (!H.musica[cancion]) cancion = Object.keys(H.musica)[0];
+  var s = $('d-cancion'); s.replaceChildren();
+  Object.keys(H.musica).forEach(function (k) { var o = nodo('', H.musica[k].archivo.replace(/\.\w+$/, ''), 'option'); o.value = k; s.appendChild(o); }); s.value = cancion;
+  $('d-tiempo').textContent = '';
+  var z = $('d-ajustes'); z.replaceChildren();
+  AJUSTES.forEach(function (a) {
+    var l = nodo('', '', 'label'), o = nodo('', '', 'output'), r = document.createElement('input'), q = H.musica[cancion];
+    r.type = 'range'; r.min = 0; r.max = a[2]; r.step = a[3]; r.value = q[a[0]] || 0; o.textContent = r.value + (a[0] === 'volumen' ? '' : ' s');
+    r.oninput = function () { q[a[0]] = +r.value; o.textContent = r.value + (a[0] === 'volumen' ? '' : ' s'); if (pista && nombrePista === cancion) pista.cambia(q); apunta(); };
+    l.append(nodo('', a[1], 'span'), o, r); z.appendChild(l);
+  });
+  pintaPuntos();
+}
+function abreMando() { $('mando').hidden = false; pintaMando(); clearInterval(relojMando); relojMando = setInterval(pintaPuntos, 100); }
+function cierraMando() {
+  if ($('mando').hidden) return; $('mando').hidden = true; clearInterval(relojMando);
+  if (jugando) { var e = estado(actual); ponMusica(e.musica, e.volumen, true); if (completo) programaAuto(); }
+}
+PUNTOS.forEach(function (q) {
+  var f = nodo('d-punto'), i = document.createElement('input'), b = nodo('', 'Poner aquí', 'button'), t = nodo('d-tope');
+  f.style.setProperty('--c', q[2]); t.style.setProperty('--c', q[2]);
+  i.type = 'number'; i.min = 0; i.step = .1; i.setAttribute('aria-label', q[1] + ', en segundos'); b.type = 'button';
+  i.onchange = function () { fija(q[0], +i.value || 0); i.value = red(valor(q[0])); };
+  b.onclick = function () { if (pista && nombrePista === cancion) fija(q[0], pista.tiempo()); };
+  var x = nodo(''); x.append(nodo('', q[1], 'b'), nodo('', q[3], 'small')); f.append(x, i, nodo('', 's', 'span'), b);
+  $('d-puntos').appendChild(f); $('d-linea').appendChild(t); numeros[q[0]] = i; topes[q[0]] = t;
+});
+$('d-cancion').onchange = function () { cancion = this.value; suenaCancion(); pintaMando(); };
+$('d-linea').onclick = function (ev) { var T = durada(), c = this.getBoundingClientRect(); if (T) suenaCancion((ev.clientX - c.left) / c.width * T); };
+$('d-inicio').onclick = function () { suenaCancion(); };
+$('d-vuelta').onclick = function () { if (!durada()) return suenaCancion(); suenaCancion(Math.max(0, valor('bucleHasta') - 4 - (+H.musica[cancion].cruce || 0))); };
+$('d-cierra').onclick = cierraMando;
+
+/* el administrador completo se abre encima, sin salir de la película */
+function abreTodo(donde) {
+  if (pista) pista.para(0); pista = null; nombrePista = 'no'; ponAmbiente(''); suena(''); clearTimeout(relojAuto);
+  var f = document.createElement('iframe'); f.title = 'Administrador'; f.allow = 'autoplay'; f.src = 'admin.html?dentro#' + donde; $('todo').replaceChildren(f); $('todo').hidden = false; $('aviso').hidden = true;
+}
+$('d-guardar').onclick = function () { apunta(); abreTodo('guardar:' + cancion); };
+$('d-todo').onclick = function () { apunta(); abreTodo('escenas:' + (D[actual] ? D[actual].id : '')); };
+window.addEventListener('message', function (ev) {
+  var f = $('todo').querySelector('iframe'); if (!f || ev.source !== f.contentWindow || !ev.data || ev.data.alguna !== 'vuelve') return;
+  $('todo').hidden = true; $('todo').replaceChildren();
+  if (ev.data.guardado) publicado = JSON.stringify(ev.data.datos);
+  pasaDatos(ev.data.datos); pintaMando();
+});
+pintaAviso();
 
 /* ---------- Vista previa dentro del administrador ---------- */
 if (PREVIA) {

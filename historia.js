@@ -1,5 +1,5 @@
 /* ============================================================
-   HISTORIA. Todo lo que pasa en «¿Alguna pregunta?».
+   HISTORIA. Todo lo que pasa en ¿Alguna pregunta?
    Lo normal es cambiarlo desde admin.html, que escribe este archivo solo.
    También se puede tocar a mano. Cada diapositiva va entre llaves { } y acaba en coma.
    Solo se escribe lo que CAMBIA. Si cambia el fondo se van los personajes
@@ -34,7 +34,7 @@ const PERSONAJES = {
   companero: { nombre: "Compañero", color: "#ffffff", caras: ["01", "01-mano", "02", "03", "04", "04-mano", "05", "05-mano", "06", "07", "08", "08-mano", "09", "10", "10-mano", "11", "12", "13", "13-mano", "14", "15", "16", "16-mano", "17", "18", "18-mano", "19", "19-mano"] },
 };
 
-/* Nombre que usa la historia y archivo de la carpeta fondos. «delante» se pinta por encima de los personajes */
+/* Nombre que usa la historia y archivo de la carpeta fondos. La que pone delante se pinta por encima de los personajes */
 const FONDOS = {
   aula: "Aula historia.jpg",
   pizarra: "Aula Historia 2.jpg",
@@ -109,9 +109,9 @@ const ESCENAS = [
   { id: "1.03", habla: "narradores", texto: "El claustro era veterano. Nosotros traíamos más ganas que experiencia.",
     fondo: "instituto-fachada" },
   { id: "1.04", habla: "narradores", texto: "Esta es la historia de Aurelio, profesor de Historia.",
-    fondo: "casa-exterior", musica: "no", sonido: "despertador", nota: "La música baja hasta callarse. Suena un despertador." },
+    fondo: "casa-exterior", musica: "casa", sonido: "despertador", nota: "Entra la música de casa de Aurelio. Suena un despertador." },
   { id: "1.05", habla: "aurelio", piensa: true, texto: "Las seis y media. Como ayer. Como siempre.",
-    fondo: "casa-habitacion", personajes: ["aurelio-cansado 34"], musica: "casa", nota: "Dormitorio de Aurelio, de madrugada. Suena música." },
+    fondo: "casa-habitacion", personajes: ["aurelio-cansado 34"], nota: "Dormitorio de Aurelio, de madrugada. Sigue la música." },
   { id: "1.06", habla: "aurelio", piensa: true, texto: "Café, corbata y maletín. En ese orden.",
     fondo: "casa-cocina", personajes: ["aurelio-cafe 34"], objetos: ["cafetera 72 48 24"], nota: "Prepara la cafetera." },
   { id: "1.07", habla: "aurelio", texto: "Hoy toca la Revolución Industrial. La máquina de vapor, las fábricas, el éxodo rural. ¿Alguna pregunta?",
@@ -159,9 +159,9 @@ const ESCENAS = [
   { id: "2.13", habla: "aurelio", piensa: true, texto: "Qué atentos. No se oye una mosca.",
     personajes: ["aurelio-orgulloso 24"] },
   { id: "2.14", habla: "aurelio", texto: "Subrayen. ¿Alguna pregunta? Perfecto.",
-    fondo: "aula-aurelio", personajes: ["clase-llena 50 ancho gris espejo"], rotulo: "2.º A", efecto: "parpadeo-negro", nota: "Otra clase, con el rótulo «2.º A». Cambian los retratos, todo lo demás es igual." },
+    fondo: "aula-aurelio", personajes: ["clase-llena 50 ancho gris espejo"], rotulo: "2.º A", efecto: "parpadeo-negro", nota: "Otra clase, con el rótulo \"2.º A\". Cambian los retratos, todo lo demás es igual." },
   { id: "2.15", habla: "aurelio", texto: "Subrayen. ¿Alguna pregunta? Perfecto.",
-    fondo: "aula-aurelio", personajes: ["clase-grupo 50 ancho gris"], rotulo: "1.º de Bachillerato", efecto: "parpadeo-negro", nota: "Otra clase, con el rótulo «1.º de Bachillerato». Otros retratos y la misma pizarra." },
+    fondo: "aula-aurelio", personajes: ["clase-grupo 50 ancho gris"], rotulo: "1.º de Bachillerato", efecto: "parpadeo-negro", nota: "Otra clase, con el rótulo \"1.º de Bachillerato\". Otros retratos y la misma pizarra." },
   { id: "2.16", habla: "aurelio", piensa: true, texto: "Tres clases y ni una interrupción. Un día redondo.",
     fondo: "pasillo", personajes: ["aurelio-orgulloso 50"], nota: "Está orgulloso. La imagen se funde al pasillo." },
 ]},
@@ -197,7 +197,7 @@ const ESCENAS = [
   { id: "3.14", habla: "aurelio", texto: "No, no. Sigan a lo suyo.",
     personajes: ["clase-grupo 50 ancho", "molaye-contento 28", "aurelio-nervioso 78 espejo"] },
   { id: "3.15", habla: "aurelio", piensa: true, texto: "Cuánto jaleo para pesar un vaso.",
-    fondo: "pasillo", personajes: ["aurelio-enfadado 50"], musica: "no", sonido: "puerta", nota: "Cierra la puerta y la música se apaga." },
+    fondo: "pasillo", personajes: ["aurelio-enfadado 50"], musica: "tema", volumen: 60, sonido: "puerta", nota: "Cierra la puerta y vuelve la música de Aurelio." },
 ]},
 
 /* ---------- ESCENA 4. Aula de Plástica, clase de Daniela ---------- */
@@ -278,7 +278,7 @@ const ESCENAS = [
   { id: "6.13", habla: "aurelio", piensa: true, texto: "Aday. Otra vez ese nombre.",
     personajes: ["aurelio-pensativo 28", "kevin-normal 72"] },
   { id: "6.14", habla: "kevin", texto: "Nos vemos ahora en el claustro, que Jorge trae los cuestionarios.",
-    personajes: ["aurelio-normal 28", "kevin-normal 72"], musica: "no", nota: "Mira el reloj y se levanta. La música se apaga." },
+    personajes: ["aurelio-normal 28", "kevin-normal 72"], volumen: 45, nota: "Mira el reloj y se levanta. La música baja." },
 ]},
 
 /* ---------- ESCENA 7. Sala de profesores, claustro ---------- */
@@ -291,7 +291,7 @@ const ESCENAS = [
     fondo: "sala-profesores-tres", personajes: ["molaye-contento 9 tam:80 sube:4", "virginia-seria 20 tam:58 sube:21", "jorge-serio 35 tam:50 sube:38", "kevin-normal 78 tam:58 sube:21", "daniela-normal 91 tam:80 sube:4"], nota: "La segunda barra apenas sube." },
   { id: "7.04", habla: "aurelio", piensa: true, texto: "Pobre compañero.",
     fondo: "sala-profesores-tres borroso", personajes: ["aurelio-orgulloso 50"], nota: "No se da cuenta de que hablan de él." },
-  { id: "7.05", habla: "jorge", texto: "Leo un comentario del alumnado. «Siempre dice ¿alguna pregunta?, pero nunca espera a que contestemos».",
+  { id: "7.05", habla: "jorge", texto: "Leo un comentario del alumnado. \"Siempre dice ¿alguna pregunta?, pero nunca espera a que contestemos\".",
     fondo: "sala-profesores-tres", personajes: ["molaye-contento 9 tam:80 sube:4", "virginia-seria 20 tam:58 sube:21", "jorge-serio 35 tam:50 sube:38", "kevin-normal 78 tam:58 sube:21", "daniela-normal 91 tam:80 sube:4"] },
   { id: "7.06",
     fondo: "sala-profesores borroso", personajes: ["aurelio-sorprendido 50"], volumen: 45, sonido: "boligrafo", efecto: "corte-breve", nota: "A Aurelio se le cae el bolígrafo. Acaba de reconocerse. La música se corta un momento y vuelve más baja." },
@@ -321,7 +321,7 @@ const ESCENAS = [
     personajes: ["aurelio-contento 28", "virginia-seria 72"], nota: "Con calma." },
   { id: "7.20", habla: "virginia", texto: "Y que estén callados tampoco te dice mucho. Una silla también está callada.",
     personajes: ["aurelio-preocupado 28", "virginia-seria 72"], nota: "Aurelio deja de sonreír." },
-  { id: "7.21", habla: "virginia", texto: "En septiembre yo daba unas clases preciosas sobre Sócrates. Un día le pregunté a Yeremay qué pensaba él y me contestó «¿yo?». Llevaba un mes hablando sola.",
+  { id: "7.21", habla: "virginia", texto: "En septiembre yo daba unas clases preciosas sobre Sócrates. Un día le pregunté a Yeremay qué pensaba él y me contestó \"¿yo?\". Llevaba un mes hablando sola.",
     personajes: ["aurelio-preocupado 28", "virginia-contento 72"] },
   { id: "7.22", habla: "virginia", texto: "Mañana, cuando preguntes, date la vuelta y espera." },
   { id: "7.23",
@@ -331,7 +331,7 @@ const ESCENAS = [
 /* ---------- ESCENA 8. Casa de Aurelio, noche ---------- */
 { titulo: "Casa de Aurelio, noche", diapositivas: [
   { id: "8.01", habla: "aurelio", piensa: true, texto: "4.º B. Veintidós nombres.",
-    fondo: "casa-habitacion", personajes: ["aurelio-leyendo 32"], objetos: ["lista 70 44 28"], musica: "no", ambiente: "reloj", nota: "Dormitorio, de noche, sin música. Solo se oye un reloj. La lista de clase está a su lado." },
+    fondo: "casa-habitacion", personajes: ["aurelio-leyendo 32"], objetos: ["lista 70 44 28"], musica: "casa", volumen: 55, ambiente: "reloj", nota: "Dormitorio, de noche. Suena muy baja la música de casa de Aurelio y un reloj. La lista de clase está a su lado." },
   { id: "8.02", habla: "narradores", texto: "Fue bajando con el dedo, nombre a nombre.",
     personajes: [], objetos: ["lista 50 42 38"], nota: "La lista de 4.º B en primer plano." },
   { id: "8.03", habla: "aurelio", piensa: true, texto: "Nayra. La del siete. ¿De qué me quería hablar?",
@@ -355,9 +355,9 @@ const ESCENAS = [
   { id: "9.02", habla: "aurelio", texto: "¿Alguna pregunta?",
     nota: "La tiza se detiene." },
   { id: "9.03",
-    efecto: "respirar", nota: "Abre la boca para decir «perfecto», como siempre." },
+    efecto: "respirar", nota: "Abre la boca para decir \"perfecto\", como siempre." },
   { id: "9.04", habla: "aurelio", texto: "Per…",
-    fantasma: "date la vuelta y espera", nota: "Se calla a media palabra. Aparece difuminada en pantalla la frase de Virginia, «date la vuelta y espera»." },
+    fantasma: "date la vuelta y espera", nota: "Se calla a media palabra. Aparece difuminada en pantalla la frase de Virginia, \"date la vuelta y espera\"." },
   { id: "9.05",
     fondo: "aula-aurelio", musica: "no", efecto: "corte", nota: "La música se corta en seco. Aurelio se gira y vemos lo que ve él. El aula está vacía. Silencio hasta la 9.10." },
   { id: "9.06", habla: "aurelio", texto: "¿Nayra?" },

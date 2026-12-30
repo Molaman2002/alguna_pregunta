@@ -145,6 +145,7 @@ dialog ol{padding-left:20px;margin:8px 0 14px;color:var(--suave);font-size:14px}
     <span id="estado"></span>
     <button id="deshacer" type="button">Deshacer</button>
     <button id="ver" type="button">Ver como espectador</button>
+    <button id="vuelve" type="button" hidden>Volver a la película</button>
     <button id="guardar" class="si" type="button">Guardar</button>
   </div>
 </header>
@@ -211,47 +212,7 @@ dialog ol{padding-left:20px;margin:8px 0 14px;color:var(--suave);font-size:14px}
 <script>
 (function () {
 'use strict';
-/* ---------- Escribe historia.js con el mismo orden y los mismos comentarios ---------- */
-var CABECERA = [
-'/* ============================================================',
-'   HISTORIA. Todo lo que pasa en «¿Alguna pregunta?».',
-'   Lo normal es cambiarlo desde admin.html, que escribe este archivo solo.',
-'   También se puede tocar a mano. Cada diapositiva va entre llaves { } y acaba en coma.',
-'   Solo se escribe lo que CAMBIA. Si cambia el fondo se van los personajes',
-'   y objetos, salvo los que se escriban en esa misma diapositiva.',
-'',
-'   personajes  "nayra-mano 47 gris"   dibujo, posición de 0 a 100 y detalles',
-'               detalles   gris  medio  silueta  espejo  ancho  tam:70  sube:10',
-'   objetos     "cafetera 68 50 24"    objeto, horizontal, vertical y tamaño',
-'   fondo       "aula"   "aula gris"   "sala-profesores borroso"   "negro"',
-'   musica      un nombre de la lista MUSICA. "no" la apaga',
-'   efecto      flash  corte  corte-breve  parpadeo-negro  primer-plano',
-'               uno-a-uno  temblor-objeto  respirar  mural',
-'   nota        no se ve en la película, es la indicación del guion',
-'   ============================================================ */'].join('\n');
-function escribeHistoria(H) {
-  var s = JSON.stringify, clave = function (k) { return /^[a-z_$][\w$]*$/i.test(k) ? k : s(k); };
-  var valor = function (v) { if (Array.isArray(v)) return '[' + v.map(valor).join(', ') + ']'; if (v && typeof v === 'object') return '{ ' + Object.keys(v).map(function (k) { return clave(k) + ': ' + valor(v[k]); }).join(', ') + ' }'; return s(v); };
-  var tabla = function (nombre, o, nota) { return '/* ' + nota + ' */\nconst ' + nombre + ' = {\n' + Object.keys(o).map(function (k) { return '  ' + clave(k) + ': ' + valor(o[k]) + ',\n'; }).join('') + '};\n\n'; };
-  var t = CABECERA + '\n\nconst TITULO = ' + s(H.titulo) + ';\nconst PORTADA = ' + valor(H.portada) + ';\n\n';
-  t += tabla('PERSONAJES', H.personajes, 'Nombre que sale en la caja, color y dibujos que hay en la carpeta personajes');
-  t += tabla('FONDOS', H.fondos, 'Nombre que usa la historia y archivo de la carpeta fondos. «delante» se pinta por encima de los personajes');
-  t += tabla('MUSICA', H.musica, 'Carpeta musica. Todo en segundos. bucleHasta 0 es el final de la canción');
-  t += tabla('OBJETOS', H.objetos, 'Carpeta objetos');
-  t += tabla('SONIDOS', H.sonidos, 'Carpeta sonidos');
-  t += 'const ESCENAS = [\n';
-  var A = ['id', 'habla', 'piensa', 'susurro', 'texto'], B = ['fondo', 'personajes', 'objetos', 'musica', 'volumen', 'sonido', 'ambiente', 'rotulo', 'fantasma', 'grande', 'creditos', 'efecto', 'nota'];
-  H.escenas.forEach(function (e, n) {
-    t += '\n/* ---------- ESCENA ' + (n + 1) + '. ' + e.titulo.replace(/\*\//g, '') + ' ---------- */\n{ titulo: ' + s(e.titulo) + ', diapositivas: [\n';
-    e.diapositivas.forEach(function (d) {
-      var f = function (l) { return l.filter(function (k) { return d[k] !== undefined && d[k] !== '' && d[k] !== false; }).map(function (k) { return k + ': ' + valor(d[k]); }).join(', '); };
-      var a = f(A), b = f(B); t += '  { ' + a + (b ? ',\n    ' + b : '') + ' },\n';
-    });
-    t += ']},\n';
-  });
-  return t + '];\n';
-}
-
+var DENTRO = /[?&]dentro/.test(location.search) && parent !== window;
 var $ = function (id) { return document.getElementById(id); };
 function el(tipo, props) {
   var e = document.createElement(tipo); props = props || {};
@@ -266,6 +227,7 @@ var boton = function (t, f, c) { return el('button', { type: 'button', texto: t,
 
 /* ---------- Datos ---------- */
 var H = copia({ titulo: TITULO, portada: PORTADA, personajes: PERSONAJES, fondos: FONDOS, musica: MUSICA, objetos: OBJETOS, sonidos: SONIDOS, escenas: ESCENAS });
+var desplegado = escribeHistoria(H); H = ultimaGuardada(H);
 var guardado = escribeHistoria(H), pasado = [], ultimo = JSON.stringify(H), huella = null;
 var voy = H.escenas[0].diapositivas[0].id;
 function todas() { var l = []; H.escenas.forEach(function (e, n) { e.diapositivas.forEach(function (d, k) { l.push({ d: d, e: e, n: n, k: k }); }); }); return l; }
@@ -320,6 +282,10 @@ $('oir').onclick = function () { suenaPrevia(!oigo); };
 function irA(id, anima) { voy = id; pintaLista(); pintaFicha(); manda(anima); }
 function salta(n) { var l = todas(), i = donde(voy).i + n; if (l[i]) irA(l[i].d.id, true); }
 $('antes').onclick = function () { salta(-1); }; $('luego').onclick = function () { salta(1); }; $('otra').onclick = function () { salta(0); };
+if (DENTRO) {
+  $('ver').hidden = true; $('vuelve').hidden = false;
+  $('vuelve').onclick = function () { anota(); paraTodo(); parent.postMessage({ alguna: 'vuelve', datos: H, guardado: escribeHistoria(H) === guardado }, '*'); };
+}
 $('ver').onclick = function () { anota(); window.open(escribeHistoria(H) === guardado ? 'index.html' : 'index.html?borrador', 'alguna-ver'); };
 
 /* ---------- Lista de diapositivas ---------- */
@@ -619,7 +585,7 @@ function pintaFalta() {
   Promise.all(Object.keys(q).map(function (r) { return mira(r).then(function (si) { return si ? null : r; }); })).then(function (l) {
     l = l.filter(Boolean); if (!espera.isConnected) return; espera.remove();
     if (!l.length) return z.append(el('p', { texto: 'No falta nada. Está todo subido.' }));
-    [['personajes', 'Personajes', 'Mientras no estén sale «Insertar personaje» en su sitio, o la otra expresión si hay alguna.'], ['objetos', 'Objetos', 'Mientras no estén sale «Insertar objeto».'], ['fondos', 'Fondos', ''], ['musica', 'Música', ''], ['sonidos', 'Sonidos cortos', 'Son opcionales. Si falta uno no se oye nada y ya está.']].forEach(function (g) {
+    [['personajes', 'Personajes', 'Mientras no estén sale "Insertar personaje" en su sitio, o la otra expresión si hay alguna.'], ['objetos', 'Objetos', 'Mientras no estén sale "Insertar objeto".'], ['fondos', 'Fondos', ''], ['musica', 'Música', ''], ['sonidos', 'Sonidos cortos', 'Son opcionales. Si falta uno no se oye nada y ya está.']].forEach(function (g) {
       var m = l.filter(function (r) { return r.indexOf(g[0] + '/') === 0; }); if (!m.length) return;
       var u = el('ul', { className: 'falta-l' }); m.forEach(function (r) { u.append(el('li', {}, el('code', { texto: r }), el('span', { className: 'nota', texto: 'Sale en ' + q[r].slice(0, 8).join(', ') + (q[r].length > 8 ? ' y ' + (q[r].length - 8) + ' más' : '') }))); });
       z.append(el('h3', { texto: g[1] + ' (' + m.length + ')', estilo: 'margin-top:22px' }), g[2] ? el('p', { className: 'nota', texto: g[2], estilo: 'margin-bottom:8px' }) : '', u);
@@ -663,8 +629,8 @@ function sube(encima) {
     if (!igual && !encima) { $('g-encima').hidden = false; var e = new Error(); e.otro = true; throw e; }
     var c = { message: 'Cambios desde el administrador', content: aB64(t), branch: $('g-rama').value.trim() }; if (r.sha) c.sha = r.sha; return api('PUT', c);
   }).then(function (j) {
-    huella = j.content && j.content.sha; guardado = t; pon('borrador', null); pon('repo', $('g-repo').value.trim()); pon('rama', $('g-rama').value.trim()); pon('clave', $('g-recuerda').checked ? $('g-clave').value.trim() : null);
-    $('aviso').hidden = true; pintaEstado(); dice('Guardado en GitHub. En la web se ve en un par de minutos.', 'bien');
+    huella = j.content && j.content.sha; guardado = t; pon('borrador', null); pon('guardado', JSON.stringify({ datos: H, base: desplegado })); pon('repo', $('g-repo').value.trim()); pon('rama', $('g-rama').value.trim()); pon('clave', $('g-recuerda').checked ? $('g-clave').value.trim() : null);
+    $('aviso').hidden = true; pintaEstado(); dice('Guardado en GitHub. En la web se ve en un par de minutos.' + (DENTRO ? ' Ya puedes cerrar esto y pulsar Volver a la película.' : ''), 'bien');
   }).catch(function (e) { dice(e.otro ? 'Otra persona ha guardado cambios después de que abrieras esta página. Si guardas lo tuyo encima, los suyos se pierden. También puedes descargar lo tuyo y recargar.' : porque(e), 'mal'); }).then(function () { $('g-sube').disabled = false; });
 }
 $('g-sube').onclick = function () { sube(false); }; $('g-encima').onclick = function () { sube(true); };
@@ -677,7 +643,13 @@ function borrador() {
   var tira = boton('Descartar mis cambios', function () { H = publicado; ultimo = JSON.stringify(H); pasado = []; pon('borrador', null); $('aviso').hidden = true; pintaTodo(); });
   avisa(b.base === guardado ? 'Sigues con los cambios que dejaste sin guardar.' : 'Tienes cambios sin guardar, y la historia publicada ha cambiado desde entonces. Si guardas, se queda la tuya.', tira);
 }
-function empieza() { borrador(); ultimo = JSON.stringify(H); abre('escenas'); pintaEstado(); }
+function empieza() { borrador(); ultimo = JSON.stringify(H);
+  /* desde la película se puede llegar directo a una diapositiva o a guardar */
+  var h = decodeURIComponent(location.hash.slice(1)).split(':');
+  if (h[0] === 'escenas' && todas().some(function (x) { return x.d.id === h[1]; })) voy = h[1];
+  if (h[0] === 'guardar') { pista = h[1]; abre('musica'); $('guardar').click(); } else abre('escenas');
+  pintaEstado();
+}
 /* ---------- Código de entrada ---------- */
 function cuenta(t) { var n = 5381; for (var i = 0; i < t.length; i++) n = (Math.imul(n, 33) ^ t.charCodeAt(i)) >>> 0; return n; }
 function entra() {
